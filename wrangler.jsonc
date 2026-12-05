@@ -5,11 +5,9 @@
   "compatibility_date": "2026-11-11",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
   },
   "observability": { "enabled": true },
   "workers_dev": true,
-  "routes": [
-    { "pattern": "paperlab.hyperdatalab.org", "custom_domain": true }
-  ]
+  "routes": [{ "pattern": "paperlab.hyperdatalab.org", "custom_domain": true }],
 }
