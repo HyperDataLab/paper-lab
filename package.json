@@ -24,7 +24,9 @@
     "schema:corpus": "node scripts/paper-model-schema.mjs",
     "schema:corpus-profile": "node scripts/paper-model-schema.mjs",
     "bench:arguments": "node scripts/bench-arguments.mjs",
-    "semantic:export": "node scripts/semantic-export.mjs"
+    "semantic:export": "node scripts/semantic-export.mjs",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -61,6 +63,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "wrangler": "^4.171.0"
   }
 }
