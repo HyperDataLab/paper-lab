@@ -3,9 +3,12 @@ import type { z } from 'zod';
 
 /** The optional Paper Fetch Hub service binding implements these RPC methods directly. */
 export interface FetchHub {
-  requests(input: { items: { doi: string; tag?: string }[] }): Promise<z.output<typeof HubRequestsResponse>>;
+  requests(input: {
+    items: { doi: string; tag?: string }[];
+    email: string;
+  }): Promise<z.output<typeof HubRequestsResponse>>;
   status(input: { doiKeys: string[] }): Promise<z.output<typeof HubStatusResponse>>;
-  pdf(input: { doiKey: string }): Promise<z.output<typeof HubPdfResponse>>;
+  pdf(input: { doiKey: string; email: string }): Promise<z.output<typeof HubPdfResponse>>;
 }
 
 export function configuredHub(binding?: FetchHub): FetchHub | undefined {

@@ -808,6 +808,25 @@ export const PAGES: readonly Page[] = [
     ],
   }),
   page({
+    id: 'admin-fulltext',
+    path: '/admin/fulltext',
+    module: 'admin',
+    titleVi: 'Full text',
+    name: 'Full-text requests',
+    purpose:
+      'Quản trị viên theo dõi trạng thái toàn văn theo DOI và bổ sung PDF cho bài gặp lỗi hoặc chưa tìm thấy.',
+    shows: ['paper'],
+    reads: ['paper'],
+    writes: ['paper'],
+    actions: [
+      {
+        labelVi: 'Tải PDF lên',
+        effect: 'Gửi PDF của bài vào hàng đợi phân tích của lab.',
+        writes: ['paper'],
+      },
+    ],
+  }),
+  page({
     id: 'settings',
     path: '/settings',
     module: 'settings',

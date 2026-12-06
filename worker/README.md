@@ -71,18 +71,25 @@ and one shared task per normalized DOI. A published lab model makes the task rea
 reopens a failed or missing task once its terminal state is more than 24 hours old.
 
 Every five minutes the Worker takes up to 50 eligible tasks. It checks `papers/{doiKey}.pdf` in R2, then the
-OpenAlex OA PDF, then submits any remaining DOIs in a batch over the optional `FETCH_HUB` RPC service binding.
-The request tag carries the original requester's email. Without the binding, a source miss becomes
+OpenAlex OA PDF, then submits any remaining DOIs over the `FETCH_HUB` service binding to the
+`LabRpc` entrypoint of `paper-fetch-worker`. Each `requests({items, email})` batch contains DOIs first
+requested by the same lab account. Without the binding, a source miss becomes
 `not_found` with reason `no_source`. Hub submissions enter `downloading`. Polls are batched and spaced at
-least ten minutes apart per task. A completed download goes to analysis. A Hub failure or more than seven
+least ten minutes apart per task. For a completed download, `pdf({doiKey, email})` records the same
+requester and returns the R2 key for analysis. A Hub failure or more than seven
 days in `needs_human` ends in `not_found`.
 
 PDFs for analysis live at `paperlab/pdfs/{sha256}.pdf`. The `FULLTEXT_QUEUE` producer sends
 `{doiKey, sha256, r2Key, source}` to `paperlab-fulltext`. A pending send stays in D1 for cron to retry.
-One consumer processes one message at a time and records `analysing`, then `ready` with the paper ID or
-`failed` with the ingestion reason. Phase 2 uses the ingestion stub, which returns `not_implemented`
-with detail `phase 3`. A thrown ingestion error has three retries. On the fourth failed delivery the task
+One consumer processes one message at a time. It looks up the task DOI and first requester in D1,
+then runs `ingestPdf` against R2 and the GROBID container. Successful ingestion publishes the lab paper
+model under the original requester, enqueues passage indexing, and records `ready` with the published
+paper ID. A terminal ingestion result records `failed` with its reason and detail. A thrown error,
+including GROBID startup, has three retries. On the fourth failed delivery the task
 records `analysis_error` and Queues forwards the message to `paperlab-fulltext-dlq`.
+
+Admins can filter the shared tasks at `/admin/fulltext` and upload a replacement PDF for a
+`failed` or `not_found` DOI. The page uses the lab-scoped list and upload routes.
 
 ## Published paper models
 

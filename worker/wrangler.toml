@@ -75,6 +75,11 @@ binding = "RESEARCH_HUB"
 service = "research-hub-files"
 remote = true
 
+[[services]]
+binding = "FETCH_HUB"
+service = "paper-fetch-worker"
+entrypoint = "LabRpc"
+
 # The CRF image fits the available memory without the larger deep-learning models.
 # Bumping the GROBID image version also requires changing GROBID_CACHE_TAG.
 [[containers]]

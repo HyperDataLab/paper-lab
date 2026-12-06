@@ -3,7 +3,7 @@ import type { D1Database, KgBindings } from '../kg/bindings';
 import { findOpenAlexPdf } from '../openalexPdf';
 import { dispatch, enqueuePdf, storePdf, type AnalysisQueue, type Source } from './analysis';
 import { configuredHub, type FetchHub } from './hub';
-import { DAY, rows } from './store';
+import { DAY, FIRST_REQUESTER, rows } from './store';
 
 interface DrainEnv extends Pick<KgBindings, 'OPENALEX_MAILTO' | 'OPENALEX_API_KEY'> {
   DATA?: D1Database;
@@ -40,17 +40,14 @@ export async function drainFulltext(env: DrainEnv, now: Date) {
   const cutoff = new Date(now.getTime() - 600_000).toISOString();
   const tasks = await rows<Task>(
     db,
-    `SELECT t.*, (
-      SELECT r.requested_by FROM fulltext_item i JOIN fulltext_request r ON r.id = i.request_id
-      WHERE i.doi_key = t.doi_key ORDER BY i.rowid LIMIT 1
-    ) AS requested_by FROM fulltext_task t
+    `SELECT *, ${FIRST_REQUESTER} AS requested_by FROM fulltext_task
     WHERE state = 'queued' OR (? AND state = 'downloading' AND (checked_at IS NULL OR checked_at <= ?))
     ORDER BY CASE WHEN state = 'downloading' THEN coalesce(checked_at, hub_sent_at) ELSE updated_at END, doi_key
     LIMIT 50`,
     Number(Boolean(hub)),
     cutoff,
   );
-  const pending: Task[] = [];
+  const pending = new Map<string, Task[]>();
   const polling: Task[] = [];
   for (const task of tasks)
     await isolated(async () => {
@@ -101,8 +98,11 @@ export async function drainFulltext(env: DrainEnv, now: Date) {
       if (pdf) {
         const file = await storePdf(env.BUCKET, pdf);
         await enqueuePdf(db, queue, { doiKey: key, source: object ? 'r2' : 'openalex', ...file }, stamp);
-      } else if (hub) pending.push(task);
-      else
+      } else if (hub) {
+        const group = pending.get(task.requested_by);
+        if (group) group.push(task);
+        else pending.set(task.requested_by, [task]);
+      } else
         await rows(
           db,
           `UPDATE fulltext_task SET state = 'not_found', reason = 'no_source', updated_at = ?
@@ -112,12 +112,13 @@ export async function drainFulltext(env: DrainEnv, now: Date) {
         );
     });
   if (!hub) return;
-  if (pending.length)
+  for (const [email, group] of pending)
     await isolated(async () => {
       const { results } = await hub.requests({
-        items: pending.map((t) => ({ doi: t.doi, tag: t.requested_by })),
+        email,
+        items: group.map(({ doi }) => ({ doi })),
       });
-      for (const task of pending)
+      for (const task of group)
         await isolated(async () => {
           const result = results.find(
             (r) => r.doi === task.doi && (r.outcome === 'invalid' || r.doiKey === task.doi_key),
@@ -146,7 +147,7 @@ export async function drainFulltext(env: DrainEnv, now: Date) {
           const paper = papers.find((p) => p.doiKey === task.doi_key);
           if (!paper) return;
           if (paper.status === 'done') {
-            const file = await hub.pdf({ doiKey: task.doi_key });
+            const file = await hub.pdf({ doiKey: task.doi_key, email: task.requested_by });
             await enqueuePdf(
               db,
               queue,

@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { normalizeHubDoi } from '../../../src/core/corpus/doiKey';
+import { FulltextStateSchema } from '../../../src/core/schemas/fulltext';
 import type { Deps } from '../app';
 import { isAdmin } from '../deps';
 import { readPdf } from '../openalexPdf';
 import { publishedError } from '../published';
 import { enqueuePdf, storePdf } from './analysis';
-import { createRequest, readRequest, rows, STATES } from './store';
+import { createRequest, readRequest, rows } from './store';
 
 const requestBody = z
   .object({
@@ -24,7 +25,7 @@ const requestBody = z
   );
 
 const filters = z.object({
-  state: z.enum(STATES).optional(),
+  state: FulltextStateSchema.optional(),
   cursor: z
     .string()
     .regex(/^[0-9a-f]{64}$/u)
