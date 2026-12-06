@@ -51,8 +51,7 @@ export function getConfig(): LlmConfig {
     const settings = parsed.success ? parsed.data : defaults;
     // Production uses the authenticated PaperLab Worker relay, not the external CORS Worker.
     const baseUrl =
-      !import.meta.env.DEV &&
-      (isProxyBaseUrl(settings.baseUrl) || isLegacyCorsWorkerUrl(settings.baseUrl))
+      !import.meta.env.DEV && (isProxyBaseUrl(settings.baseUrl) || isLegacyCorsWorkerUrl(settings.baseUrl))
         ? defaults.baseUrl
         : settings.baseUrl;
     return { ...settings, baseUrl, key: localStorage.getItem(KEY_KEY) || undefined };
