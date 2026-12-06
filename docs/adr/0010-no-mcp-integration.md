@@ -27,7 +27,8 @@ its own for other clients.
   AutoResearch `search_papers` read tool now use `src/shared/literature/`, a browser client for OpenAlex and
   Crossref that returns the same output shapes the MCP tools returned. Semantic Scholar enrichment is dropped
   because it needs an API key.
-- The Playground "Lab Research MCP" section, the Vite proxy, `VITE_LAB_RESEARCH_URL`,
+- The Playground module (its only content was the "Lab Research MCP" section; removed entirely at the owner's
+  request), the Vite proxy, `VITE_LAB_RESEARCH_URL`,
   `LAB_RESEARCH_MCP_PROXY_TARGET` and the semantic registry JSON export (`npm run semantic:export`,
   `docs/semantic/registry.json`) are removed. The registry itself stays in `src/core/semantic/` because the app
   uses it.
@@ -37,6 +38,9 @@ its own for other clients.
 - Topic check and reference audit work without deploying or configuring another Worker and without signing in to
   it. OpenAlex and Crossref see requests from the user's browser, with the scholar contact email for their polite
   pools; CSP already allows both.
+- OpenAlex has required a free API key (`api_key`) since 2026-02-13; without one the daily budget is for demos
+  only. Each user enters their key in Cài đặt → Tra cứu bài báo; it stays in `localStorage` and is sent only to
+  `api.openalex.org`, never stored in saved corpus URLs.
 - There is no server-side cache or shared OpenAlex key for these calls; heavy use is limited by the public API
   rate limits, which the client handles with retries.
 - External services, lab-research-mcp included, may still call the PaperLab worker with their own tokens under

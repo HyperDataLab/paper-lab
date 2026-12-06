@@ -38,7 +38,7 @@ product will keep adding modules (Section/IMRaD, Citation, Figure captions, Batc
 ```
 
 - Items come from `src/app/modules.ts`. Each `ModuleDefinition` has `id`, `label` (vi), `icon`, `path`,
-  `group: 'analysis' | 'paper' | 'data' | 'labs' | 'system'`, `order`, `status: 'ready' | 'beta' | 'soon'`, `page` (lazy).
+  `group: 'home' | 'analysis' | 'paper' | 'data' | 'system'`, `order`, `status: 'ready' | 'beta' | 'soon'`, `page` (lazy).
 - Groups run **BÀI BÁO**, one **Đoạn văn** entry, **DỮ LIỆU**, then system. The app opens on the paper list. Paper work comes first because
   it is the product's main job; single-paragraph tools are secondary.
 - Group titles are sentence case (Nghiên cứu, Viết, Dữ liệu), never all caps. `soon` modules render disabled with a
@@ -454,7 +454,3 @@ authors, venue, year and DOI. Parser counts belong in Minh bạch.
 ## Topic and gap check
 
 Research Design starts with a researcher-owned topic, neighbouring papers, debate, convergence, optional or review-track PICO, plain summary and decision. The checklist presents thresholds as suggestions and lets the researcher copy the statement into a chosen question. Future tools supply leads; they do not decide the topic or gap.
-
-## Playground
-
-The Thử nghiệm sidebar group opens Playground for lab admins. The page shows an empty state while no experimental tools are available.

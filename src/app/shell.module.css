@@ -83,8 +83,7 @@
   padding: var(--space-2) var(--space-2) 3px;
   white-space: nowrap;
 }
-.group[data-group='data'] .groupTitle,
-.group[data-group='labs'] .groupTitle {
+.group[data-group='data'] .groupTitle {
   padding-top: var(--space-1);
 }
 .collapsed .groupTitle {

@@ -51,7 +51,7 @@ export const PaperReferences = memo(function PaperReferences({
     setError('');
     try {
       // The email is for Unpaywall only, so this client is created without it.
-      const statuses = await createScholarClient({}).workStatuses(dois);
+      const statuses = await createScholarClient().workStatuses(dois);
       const current = await repo.paperContext.get(paper.id);
       setRecord(
         await repo.paperContext.save({

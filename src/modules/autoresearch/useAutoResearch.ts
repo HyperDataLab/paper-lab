@@ -18,7 +18,6 @@ import { requireAutoResearchConsent } from '@/shared/llm/consent';
 import { useLlm } from '@/shared/llm/LlmProvider';
 import { budgetFor } from '@/shared/llm/runDefaults';
 import { createScholarClient } from '@/shared/scholar/client';
-import { getScholarEmail } from '@/shared/scholar/settings';
 import { AutoResearchConflictError } from '@/shared/storage/errors';
 import { useHubProjectId, useRepositories } from '@/shared/storage/StorageProvider';
 
@@ -114,8 +113,8 @@ export function useAutoResearch(project: ExtractionProject, bank: BankDoc | null
           hubProjectId,
           now,
           getRun: () => latest,
-          scholar: createScholarClient({ email: getScholarEmail() }),
-          literature: createLiteratureClient({ email: getScholarEmail() }),
+          scholar: createScholarClient(),
+          literature: createLiteratureClient(),
         });
         await runStage(run, stage, {
           ...tools,

@@ -17,10 +17,10 @@ import { PageHeader } from '@/shared/ui/PageHeader';
 import { Card } from '@/shared/ui/Card';
 import { TextField } from '@/shared/ui/TextField';
 import { useToast } from '@/shared/ui/toastContext';
-import { getScholarEmail, saveScholarEmail } from '@/shared/scholar/settings';
 import { getRunDefaults, saveRunDefaults } from '@/shared/llm/runDefaults';
 import { Select } from '@/shared/ui/Select';
 import { LabAccountCard } from './LabAccountCard';
+import { ScholarSettingsCard } from './ScholarSettingsCard';
 import styles from './page.module.css';
 export default function Page() {
   const toast = useToast();
@@ -33,8 +33,6 @@ export default function Page() {
   const [message, setMessage] = useState('');
   const [detail, setDetail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [scholarEmail, setScholarEmail] = useState(() => getScholarEmail() ?? '');
-  const [scholarMessage, setScholarMessage] = useState('');
   const [runs, setRuns] = useState(getRunDefaults);
   const [runsMessage, setRunsMessage] = useState('');
   const proxy = isProxyBaseUrl(baseUrl);
@@ -264,36 +262,7 @@ export default function Page() {
         </div>
       </Card>
       <LabAccountCard />
-      <Card>
-        <div className={styles.section}>
-          <header>
-            <h2>Tra cứu bài báo</h2>
-            <p>
-              Email được lưu trên trình duyệt này. Nếu nhập email, PaperLab sẽ gửi địa chỉ này tới Unpaywall
-              khi tìm bản mở và tới OpenAlex hoặc Crossref khi dùng các công cụ tra cứu nghiên cứu. Nếu để
-              trống, bạn vẫn có thể tra cứu qua OpenAlex, Crossref và Europe PMC.
-            </p>
-          </header>
-          <div className={styles.fields}>
-            <TextField
-              label="Email tra cứu bài báo"
-              type="email"
-              value={scholarEmail}
-              onChange={(event) => setScholarEmail(event.target.value)}
-            />
-            <div className={styles.start}>
-              <Button
-                onClick={() =>
-                  setScholarMessage(saveScholarEmail(scholarEmail) ? 'Đã lưu email.' : 'Email chưa hợp lệ.')
-                }
-              >
-                Lưu email
-              </Button>
-            </div>
-            {scholarMessage && <p role="status">{scholarMessage}</p>}
-          </div>
-        </div>
-      </Card>
+      <ScholarSettingsCard />
       <Card>
         <div className={styles.section}>
           <header>

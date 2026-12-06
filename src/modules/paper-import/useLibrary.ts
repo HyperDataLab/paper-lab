@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_DOIS_PER_ADD, titleMatchesText } from '@/core/library';
 import type { LibraryItem } from '@/core/schemas';
 import { createScholarClient, type ScholarClient } from '@/shared/scholar/client';
-import { getScholarEmail } from '@/shared/scholar/settings';
 import { useHubProjectId, useRepositories } from '@/shared/storage/StorageProvider';
 import { useAuth } from '@/shared/auth/authContext';
 import { useGrobidQueue } from '@/shared/pdfStore/useGrobidQueue';
@@ -13,9 +12,7 @@ const CONCURRENCY = 2;
 const ARXIV_GAP_MS = 3000;
 const fileName = (item: LibraryItem) => `${item.doi.replace(/[^a-z0-9.-]+/giu, '_')}.pdf`;
 
-export function useLibrary(
-  makeClient: () => ScholarClient = () => createScholarClient({ email: getScholarEmail() }),
-) {
+export function useLibrary(makeClient: () => ScholarClient = () => createScholarClient()) {
   const repo = useRepositories();
   const projectId = useHubProjectId() ?? '';
   const { getIdToken } = useAuth();

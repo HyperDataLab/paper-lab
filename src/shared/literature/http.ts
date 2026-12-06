@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { needsOpenAlexKey, openAlexRequestUrl } from '@/shared/scholar/openAlexRequest';
+import type { ScholarSettings } from '@/shared/scholar/settings';
 import { LiteratureError } from './errors';
 
 export interface Dependencies {
@@ -29,18 +31,22 @@ export function parseInput<S extends z.ZodType>(schema: S, input: z.input<S>): z
   return result.data;
 }
 
-export function createRequest(email?: string | null, { fetch: doFetch, sleep }: Dependencies = defaults) {
+export function createRequest(
+  { email, openAlexKey }: ScholarSettings,
+  { fetch: doFetch, sleep }: Dependencies = defaults,
+) {
   return async function request<S extends z.ZodType>(
     url: URL,
     schema: S,
     signal?: AbortSignal,
   ): Promise<z.output<S>> {
-    if (email?.trim()) url.searchParams.set('mailto', email.trim());
+    const requestUrl = openAlexRequestUrl(url, openAlexKey);
+    if (email?.trim()) requestUrl.searchParams.set('mailto', email.trim());
     for (let attempt = 1; ; attempt++) {
       signal?.throwIfAborted();
       let response: Response;
       try {
-        response = await doFetch(url.toString(), { signal });
+        response = await doFetch(requestUrl.href, { signal });
       } catch {
         signal?.throwIfAborted();
         throw new LiteratureError(0, 'network', `Cannot reach ${url.host}`);
@@ -72,7 +78,13 @@ export function createRequest(email?: string | null, { fetch: doFetch, sleep }: 
             : status === 400
               ? 'invalid_input'
               : 'failed';
-      throw new LiteratureError(status, code, `${url.host} returned HTTP ${status}`, seconds);
+      throw new LiteratureError(
+        status,
+        code,
+        `${url.host} returned HTTP ${status}`,
+        seconds,
+        needsOpenAlexKey(requestUrl, status),
+      );
     }
   };
 }

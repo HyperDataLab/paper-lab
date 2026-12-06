@@ -78,7 +78,7 @@ export function PaperScg({
       const doi = context?.metadata?.doi ?? context?.paperDoi ?? paperDoi(paper) ?? null;
       const previous = await repo.scg.get(paper.id);
       const others = (await repo.scg.list()).filter((other) => other.paperId !== paper.id);
-      const scholar = createScholarClient({});
+      const scholar = createScholarClient();
       const result = await llmScg(llm.client, model, {
         paperId: paper.id,
         doi,

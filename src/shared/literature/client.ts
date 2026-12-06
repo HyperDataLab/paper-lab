@@ -1,3 +1,4 @@
+import { getScholarSettings, type ScholarSettings } from '@/shared/scholar/settings';
 import { createRequest, type Dependencies } from './http';
 import { openAlex } from './openalex';
 import { getPaper } from './paper';
@@ -7,8 +8,11 @@ import { checkGapSaturation, mapTopicDebate, runDuplicationTest } from './topic'
 
 export { LiteratureError, literatureErrorMessage } from './errors';
 
-export function createLiteratureClient({ email }: { email?: string | null }, deps?: Dependencies) {
-  const request = createRequest(email, deps);
+export function createLiteratureClient(
+  settings: ScholarSettings = getScholarSettings(),
+  deps?: Dependencies,
+) {
+  const request = createRequest(settings, deps);
   return {
     verifyReference: (input: { citation: string }, signal?: AbortSignal) =>
       verifyReference(request, input, signal),

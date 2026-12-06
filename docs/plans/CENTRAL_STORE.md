@@ -59,7 +59,7 @@ The store has a lab scope and a project scope. Details: `docs/adr/0009-dual-auth
 
 - **C4 Retire Dexie (done):**
   - RemoteDocStore is the only runtime store; MemoryDocStore stays for tests;
-  - signed out, every data route shows a sign-in requirement (LabDataGate) and makes no data call; Settings and the Playground stay available;
+  - signed out, every data route shows a sign-in requirement (LabDataGate) and makes no data call; Settings stays available;
   - 503 data_not_configured is shown as an error, with no browser fallback;
   - "Đưa dữ liệu lên" is not needed;
   - PDFs are uploaded to R2 at import and attach time and read from R2, with an in-memory cache for the session;

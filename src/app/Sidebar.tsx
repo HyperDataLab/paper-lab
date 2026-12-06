@@ -9,7 +9,6 @@ const groups = [
   { id: 'home', label: '' },
   { id: 'paper', label: 'Nghiên cứu' },
   { id: 'data', label: 'Dữ liệu' },
-  { id: 'labs', label: 'Thử nghiệm' },
 ] as const;
 const systemGroup = { id: 'system', label: '' } as const;
 

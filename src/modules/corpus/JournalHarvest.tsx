@@ -46,7 +46,7 @@ export function JournalHarvest({ corpus, save }: { corpus: Corpus; save: (value:
         (sampling.scope === 'signature' && !protocol.seed)
       )
         throw new Error('Cần năm, seed và OpenAlex source id cho mỗi tạp chí.');
-      const client = createScholarClient({});
+      const client = createScholarClient();
       if (sampling.scope === 'admired') {
         const quotas = target
           ? admiredControlQuotas(target, years)

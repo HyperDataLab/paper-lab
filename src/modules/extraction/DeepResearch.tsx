@@ -229,7 +229,7 @@ export function DeepResearch({
   const search = () =>
     task('Đang tìm trên OpenAlex…', async (signal) => {
       if (!plan) return;
-      const scholar = createScholarClient({});
+      const scholar = createScholarClient();
       let candidates = deep.candidates;
       const rounds: SearchRound[] = [];
       for (const query of plan.queries) {
@@ -252,7 +252,7 @@ export function DeepResearch({
     });
   const expand = () =>
     task('Đang mở rộng theo trích dẫn…', async (signal) => {
-      const scholar = createScholarClient({});
+      const scholar = createScholarClient();
       const seeds = deep.candidates.filter((item) => item.status === 'included').slice(0, EXPAND_PAPERS);
       let candidates = deep.candidates;
       const rounds: SearchRound[] = [];

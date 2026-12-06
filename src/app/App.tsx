@@ -84,8 +84,7 @@ function AppContent() {
     location.pathname.startsWith('/extraction/') ||
     location.pathname.startsWith('/corpus/') ||
     location.pathname.startsWith('/papers/') ||
-    location.pathname === '/lab-kg' ||
-    location.pathname === '/playground';
+    location.pathname === '/lab-kg';
   // A paper is a workspace: on wide screens it fills the window and its columns scroll on their own.
   const appContent = /^\/papers\/[^/]+/.test(location.pathname);
   const projectDetailContent = /^\/extraction\/[^/]+$/u.test(location.pathname);
@@ -96,7 +95,6 @@ function AppContent() {
     location.pathname === '/extraction' ||
     location.pathname === '/corpus' ||
     location.pathname === '/lab-kg' ||
-    location.pathname === '/playground' ||
     location.pathname === '/transfer';
   useEffect(() => {
     if (invalidProjectId) {

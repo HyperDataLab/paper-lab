@@ -4,7 +4,6 @@ import type { ReferenceAudit } from '@/core/referenceAudit/schema';
 import type { PaperContextRecord } from '@/core/schemas';
 import type { ReferenceItem } from '@/core/scholarlyContext';
 import { sourceHash } from '@/core/text/hash';
-import { getScholarEmail } from '@/shared/scholar/settings';
 import { createLiteratureClient } from '@/shared/literature/client';
 import { useRepositories } from '@/shared/storage/StorageProvider';
 
@@ -50,7 +49,7 @@ export function useReferenceAudit(
     stopped.current = false;
     const now = options?.now ?? Date.now;
     try {
-      const verify = options?.call ?? createLiteratureClient({ email: getScholarEmail() }).verifyReference;
+      const verify = options?.call ?? createLiteratureClient().verifyReference;
       const refs = references.slice(0, 400);
       const hashes = await Promise.all(refs.map(async (ref) => (await sourceHash(ref.text)).slice(0, 23)));
       const previous = (await repo.paperContext.get(paperId))?.referenceAudit ?? record?.referenceAudit;

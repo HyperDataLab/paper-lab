@@ -19,6 +19,8 @@ import {
   type WorkStatus,
 } from '@/core/scholarlyContext';
 import { guardPaperSize } from '@/shared/paper/sizeGuard';
+import { needsOpenAlexKey, OPENALEX_KEY_HINT, openAlexRequestUrl } from './openAlexRequest';
+import { getScholarSettings, type ScholarSettings } from './settings';
 
 type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void> };
 const defaults: Deps = {
@@ -26,22 +28,29 @@ const defaults: Deps = {
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };
 export class ScholarHttpError extends Error {
-  constructor(readonly status: number) {
-    super(`HTTP ${status}`);
+  constructor(
+    readonly status: number,
+    message = `HTTP ${status}`,
+  ) {
+    super(message);
   }
 }
 const STATUS_BATCH = 50;
 export type LookupOutcome = { found: true; patch: LookupPatch } | { found: false };
 
-export function createScholarClient(options: { email?: string | null }, deps: Deps = defaults) {
+export function createScholarClient(options: ScholarSettings = getScholarSettings(), deps: Deps = defaults) {
   /** Returns null when the record does not exist. Throttling and server errors are retried with backoff. */
   async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
+    const requestUrl = openAlexRequestUrl(url, options.openAlexKey);
     for (let attempt = 0; ; attempt++) {
-      const response = await deps.fetch(url, { signal });
+      const response = await deps.fetch(requestUrl.href, { signal });
       if (response.ok) return response.json();
       if (response.status === 404) return null;
       if (attempt >= 2 || (response.status !== 429 && response.status < 500))
-        throw new ScholarHttpError(response.status);
+        throw new ScholarHttpError(
+          response.status,
+          needsOpenAlexKey(requestUrl, response.status) ? OPENALEX_KEY_HINT : undefined,
+        );
       const seconds = Number(response.headers.get('Retry-After'));
       await deps.sleep(seconds > 0 ? seconds * 1000 : 800 * 2 ** attempt);
     }

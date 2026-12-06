@@ -8,7 +8,6 @@ import {
   trimSaturation,
 } from '@/core/topicCheck/evidence';
 import type { TopicCheck } from '@/core/schemas/topicCheck';
-import { getScholarEmail } from '@/shared/scholar/settings';
 import { createLiteratureClient } from '@/shared/literature/client';
 import type { Props } from './types';
 
@@ -30,7 +29,7 @@ export function useTopicTools({ check, change }: Props) {
         .map((n) => n.ref.trim())
         .filter(Boolean)
         .slice(0, 10);
-      const client = createLiteratureClient({ email: getScholarEmail() });
+      const client = createLiteratureClient();
       const inputs = {
         duplication: { question: query, mode: check.track === 'review' ? 'sr' : 'general', limit: 10 },
         saturation: { gap_statement: query, window_years: 10 },

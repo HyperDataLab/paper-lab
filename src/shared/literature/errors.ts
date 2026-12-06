@@ -1,3 +1,5 @@
+import { OPENALEX_KEY_HINT } from '@/shared/scholar/openAlexRequest';
+
 export type LiteratureErrorCode = 'network' | 'rate_limited' | 'upstream' | 'invalid_input' | 'failed';
 
 export class LiteratureError extends Error {
@@ -6,6 +8,7 @@ export class LiteratureError extends Error {
     public readonly code: LiteratureErrorCode,
     message: string,
     public readonly retryAfter: number | null = null,
+    public readonly needsOpenAlexKey = false,
   ) {
     super(message);
     this.name = 'LiteratureError';
@@ -14,6 +17,7 @@ export class LiteratureError extends Error {
 
 export function literatureErrorMessage(error: unknown): string {
   if (error instanceof LiteratureError) {
+    if (error.needsOpenAlexKey) return OPENALEX_KEY_HINT;
     switch (error.code) {
       case 'network':
         return 'Không thể kết nối máy chủ nghiên cứu.';

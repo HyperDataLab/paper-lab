@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { compareReference } from '@/core/referenceAudit/compare';
 import { trimDebate, trimDuplication, trimSaturation } from '@/core/topicCheck/evidence';
-import { createLiteratureClient } from './client';
+import { createLiteratureClient, literatureErrorMessage } from './client';
 
 function setup(...responses: Response[]) {
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -11,7 +11,10 @@ function setup(...responses: Response[]) {
     return response;
   });
   const sleep = vi.fn(async () => {});
-  const client = createLiteratureClient({ email: 'reader@example.org' }, { fetch, sleep });
+  const client = createLiteratureClient(
+    { email: 'reader@example.org', openAlexKey: 'demo&key' },
+    { fetch, sleep },
+  );
   const urls = () => fetch.mock.calls.map(([url]) => new URL(String(url)));
   return { client, fetch, sleep, urls };
 }
@@ -129,6 +132,7 @@ it.each([
   const { client, urls, fetch } = setup(Response.json(work));
   const signal = new AbortController().signal;
   const result = await client.getPaper({ id }, signal);
+  expect(urls()[0]?.searchParams.get('api_key')).toBe('demo&key');
   expect(urls().map((u) => [u.host, decodeURIComponent(u.pathname), u.searchParams.get('mailto')])).toEqual([
     ['api.openalex.org', '/works/' + key, 'reader@example.org'],
   ]);
@@ -155,6 +159,19 @@ it.each([
 });
 
 const question = 'How does alpha beta gamma delta improve?';
+it.each([401, 403, 429])(
+  'suggests configuring the key only for anonymous OpenAlex HTTP %i',
+  async (status) => {
+    const fetch = vi.fn(async (_url: RequestInfo | URL) => new Response(null, { status }));
+    const anonymous = createLiteratureClient({}, { fetch, sleep: vi.fn() });
+    const configured = createLiteratureClient({ openAlexKey: 'demo' }, { fetch, sleep: vi.fn() });
+    const hint = 'Cài đặt → Tra cứu bài báo';
+    expect(await anonymous.getPaper({ id: 'W1' }).catch(literatureErrorMessage)).toContain(hint);
+    expect(fetch.mock.calls.every(([url]) => !new URL(String(url)).searchParams.has('api_key'))).toBe(true);
+    expect(await configured.getPaper({ id: 'W1' }).catch(literatureErrorMessage)).not.toContain(hint);
+    expect(await anonymous.verifyReference({ citation }).catch(literatureErrorMessage)).not.toContain(hint);
+  },
+);
 const meta = { query_used: 'alpha beta gamma', broadened_from: 'alpha beta gamma delta' };
 it('broadens duplication searches and merges, deduplicates and sorts reviews', async () => {
   const newer = { id: 'W2', publication_date: '2021-01-02' };

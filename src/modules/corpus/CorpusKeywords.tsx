@@ -9,7 +9,6 @@ import type { Corpus } from '@/core/schemas/corpus';
 import type { CorpusKeywords as Collection } from '@/core/schemas/corpusKeywords';
 import type { PaperKeyword } from '@/core/schemas/library';
 import { createScholarClient, type ScholarClient } from '@/shared/scholar/client';
-import { getScholarEmail } from '@/shared/scholar/settings';
 import type { KeywordTarget, MemberKeywords } from '@/shared/storage/types';
 import { useRepositories } from '@/shared/storage/StorageProvider';
 import { Badge } from '@/shared/ui/Badge';
@@ -25,7 +24,7 @@ import styles from './keywords.module.css';
 const OPENALEX_BATCH_SIZE = 50;
 const FALLBACK_CONCURRENCY = 3;
 type KeywordClient = Pick<ScholarClient, 'workKeywords'> & Partial<Pick<ScholarClient, 'workKeywordsBatch'>>;
-const defaultClient = (): KeywordClient => createScholarClient({ email: getScholarEmail() });
+const defaultClient = (): KeywordClient => createScholarClient();
 
 export function CorpusKeywords({
   corpus,
