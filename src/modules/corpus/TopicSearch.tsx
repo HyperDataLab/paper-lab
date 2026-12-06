@@ -28,7 +28,7 @@ export function TopicSearch({ corpus, save }: { corpus: Corpus; save: (value: Co
     try {
       const body = corpus.protocol.at(-1)?.body;
       const years = body?.years ?? [];
-      const result = await createScholarClient({}).searchWorks(query, {
+      const result = await createScholarClient().searchWorks(query, {
         fromYear: years.length ? Math.min(...years) : null,
         toYear: years.length ? Math.max(...years) : null,
         perPage: 50,
@@ -55,7 +55,7 @@ export function TopicSearch({ corpus, save }: { corpus: Corpus; save: (value: Co
     setError('');
     setMessage('');
     try {
-      const client = createScholarClient({});
+      const client = createScholarClient();
       const at = new Date().toISOString();
       let next = corpus;
       for (const item of queries) {

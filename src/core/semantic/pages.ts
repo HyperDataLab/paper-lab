@@ -792,24 +792,6 @@ export const PAGES: readonly Page[] = [
     ],
   }),
   page({
-    id: 'playground',
-    path: '/playground',
-    module: 'playground',
-    titleVi: 'Playground',
-    name: 'Playground',
-    purpose:
-      'Thử trực tiếp các công cụ nghiên cứu của lab (lab research server): chọn công cụ, điền input và xem kết quả. Danh sách công cụ chỉ hiện khi đã đăng nhập.',
-    shows: [],
-    reads: [],
-    writes: [],
-    actions: [
-      {
-        labelVi: 'Chạy công cụ',
-        effect: 'Gọi công cụ đã chọn với input đã điền; kết quả chỉ giữ trong phiên.',
-      },
-    ],
-  }),
-  page({
     id: 'admin-requests',
     path: '/admin/requests',
     module: 'admin',
@@ -832,7 +814,7 @@ export const PAGES: readonly Page[] = [
     titleVi: 'Cài đặt',
     name: 'Settings',
     purpose:
-      'Kết nối AI (endpoint, model, API key), giới hạn chạy, email tra cứu bài báo, quyền riêng tư (đồng ý gửi dữ liệu cho AI) và tài khoản lab.',
+      'Kết nối AI (endpoint, model, API key), giới hạn chạy, email tra cứu bài báo, khoá API OpenAlex, quyền riêng tư (đồng ý gửi dữ liệu cho AI) và tài khoản lab.',
     shows: [],
     reads: [],
     writes: ['corpus'],

@@ -108,16 +108,9 @@ curl -X POST "$WORKER/v1/passages/reindex" -H "Authorization: Bearer $SSO_TOKEN"
 ```
 
 or press "Lập chỉ mục lại" on each corpus. The cron indexes about 10 papers every 5 minutes;
-`GET /v1/passages/status` shows progress. Deploy the worker before Firebase Hosting so the panel finds its routes.
+`GET /v1/passages/status` shows progress. Deploy the API Worker before the Cloudflare-hosted SPA so the panel finds its routes.
 
-## Planned MCP tool: `search_passages`
+## Agents
 
-The lab-research-mcp server gets a read-only tool after that repository accepts SSO tokens (`_coord` 013):
-
-| Tool              | Input                                                                | Output                                        |
-| ----------------- | -------------------------------------------------------------------- | --------------------------------------------- |
-| `search_passages` | `{ projectId?, query, corpusId?, paperIds?, sectionRoles?, limit? }` | the `POST /v1/passages/search` response as is |
-
-The tool forwards the caller's token, and the project id when there is one, to the worker, so the worker keeps
-enforcing the scope; without a project id it searches the lab scope, which a Firebase token reaches today. It never
-holds its own credentials for PaperLab data. Answers cite `paperId` + `paragraphId`.
+Agents read passages through the worker route `POST /v1/passages/search` with their own token. PaperLab
+does not ship an MCP tool for it (ADR-0010, 2026-12-06).

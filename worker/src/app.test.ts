@@ -201,6 +201,73 @@ describe('R8 PDF worker', () => {
   });
 });
 
+describe('ResearchHub project picker endpoint', () => {
+  it('returns only the projects from the authenticated ResearchHub account without project scope', async () => {
+    const listOwnedProjects = vi.fn(async (token: string) => {
+      expect(token).toBe('good');
+      return [{ id: PROJECT_ID, name: 'Test project' }];
+    });
+    const d = deps({ listOwnedProjects });
+    const response = await handle(
+      d,
+      new Request('https://worker.test/v1/me/projects', {
+        headers: { origin: ORIGIN, authorization: 'Bearer good' },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('access-control-allow-origin')).toBe(ORIGIN);
+    expect(await response.json()).toEqual({ items: [{ id: PROJECT_ID, name: 'Test project' }] });
+    expect(listOwnedProjects).toHaveBeenCalledOnce();
+  });
+
+  it('normalizes duplicate and trailing slashes on the project list route', async () => {
+    const listOwnedProjects = vi.fn(async () => [{ id: PROJECT_ID, name: 'Test project' }]);
+    const response = await handle(
+      deps({ listOwnedProjects }),
+      new Request('https://worker.test//v1/me/projects/', {
+        headers: { origin: ORIGIN, authorization: 'Bearer good' },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ items: [{ id: PROJECT_ID, name: 'Test project' }] });
+    expect(listOwnedProjects).toHaveBeenCalledOnce();
+  });
+
+  it('requires SSO and reports a disabled project list explicitly', async () => {
+    const noSession = deps({
+      verifyToken: async () => {
+        throw new Error('invalid');
+      },
+    });
+    const requestWithoutSession = new Request('https://worker.test/v1/me/projects', {
+      headers: { origin: ORIGIN },
+    });
+    expect((await handle(noSession, requestWithoutSession)).status).toBe(401);
+
+    const response = await handle(
+      deps(),
+      new Request('https://worker.test/v1/me/projects', {
+        headers: { origin: ORIGIN, authorization: 'Bearer good' },
+      }),
+    );
+    expect(response.status).toBe(503);
+  });
+
+  it('does not expose ResearchHub project listing to Firebase lab accounts', async () => {
+    const response = await handle(
+      deps({ verifyToken: async () => ({ uid: 'u1', email: 'a@hyperdatalab.org', kind: 'firebase' }) }),
+      new Request('https://worker.test/v1/me/projects', {
+        headers: { origin: ORIGIN, authorization: 'Bearer good' },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'project listing needs HyperDataLab SSO' });
+  });
+});
+
 describe('GROBID full text', () => {
   const post = (body: ArrayBuffer = pdf) =>
     request('POST', '/grobid/fulltext', { body, headers: { 'content-type': 'application/pdf' } });

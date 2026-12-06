@@ -90,7 +90,7 @@ export function CorpusScgRoadmap({ corpus }: { corpus: Corpus }) {
     setError('');
     const controller = new AbortController();
     abort.current = controller;
-    const scholar = createScholarClient({});
+    const scholar = createScholarClient();
     let done = 0;
     let skipped = 0;
     const tally = () =>

@@ -21,8 +21,9 @@ The UI is in Vietnamese; analysed text is English. Code, identifiers and commit 
 
 ## Hard platform constraints
 
-- **Deploy the SPA = Firebase Hosting only** (Spark, no billing). Cloudflare Workers provide the existing PDF,
-  NLP and ResearchHub workspace APIs. Do not add Firebase Cloud Functions or Firebase Storage.
+- **Deploy the SPA only as Cloudflare Workers static assets.** The `hyperdatalab-paperlab` Worker serves
+  `paperlab.hyperdatalab.org`. The existing API Workers continue to provide PDF, NLP and ResearchHub workspace
+  services backed by D1 and R2.
 - **A ResearchHub project is mandatory for all features.** Without a valid `projectId`, the application gates
   feature routes; with one, PaperLab stores the project workspace in R2 and authorizes access through HyperDataLab
   SSO and ResearchHub's owned-project API (ADR-0007, ADR-0008). Do not add Firestore or another remote database
@@ -129,7 +130,7 @@ npm test             # vitest run
 npm run test:cov     # vitest run --coverage
 npm run build        # tsc -b && vite build
 npm run check:router-cors -- <baseUrl> [origin]
-firebase deploy --only hosting
+npm run deploy       # scripts/deploy.sh checks the main commit's CI before building and deploying
 ```
 
 Definition of done for any change: `typecheck`, `lint`, `test`, `build` all green **in CI**; new behaviour has

@@ -38,7 +38,7 @@ export function SnowballPanel({ corpus, save }: { corpus: Corpus; save: (value: 
     setError('');
     setMessage('');
     try {
-      const client = createScholarClient({});
+      const client = createScholarClient();
       const round = state.lastRound + 1;
       const at = new Date().toISOString();
       let next = corpus;

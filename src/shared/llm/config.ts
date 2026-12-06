@@ -9,9 +9,15 @@ const settingsSchema = z.object({
 export const criticModelFor = (config: LlmConfig) => config.criticModel?.trim() || config.model;
 export const SETTINGS_KEY = 'pl.llm.settings';
 export const KEY_KEY = 'pl.llm.key';
+const PRODUCTION_LLM_BASE_URL = 'https://9router.oraltest.site/v1';
+const LEGACY_CORS_WORKER_HOST = 'paper-understanding-cors.nguyenquocan1010.workers.dev';
+
 export function defaultConfig(): LlmConfig {
+  const configuredBaseUrl = import.meta.env.VITE_LLM_BASE_URL || '/llm';
   return {
-    baseUrl: import.meta.env.VITE_LLM_BASE_URL || '/llm',
+    // The Vite dev server provides /llm. The static production build uses the router's absolute URL.
+    baseUrl:
+      !import.meta.env.DEV && isProxyBaseUrl(configuredBaseUrl) ? PRODUCTION_LLM_BASE_URL : configuredBaseUrl,
     model: import.meta.env.VITE_LLM_MODEL || 'cx/gpt-6-luna',
   };
 }
@@ -20,7 +26,10 @@ export function isProxyBaseUrl(url: string): boolean {
 }
 export function validateConfig(config: LlmConfig): void {
   if (!config.model.trim()) throw new LlmConfigError('Model is required');
-  if (isProxyBaseUrl(config.baseUrl)) return;
+  if (isProxyBaseUrl(config.baseUrl)) {
+    if (import.meta.env.DEV) return;
+    throw new LlmConfigError('Relative LLM proxy URLs are only available in development');
+  }
   try {
     const url = new URL(config.baseUrl);
     if (
@@ -40,9 +49,21 @@ export function getConfig(): LlmConfig {
   try {
     const parsed = settingsSchema.safeParse(JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'));
     const settings = parsed.success ? parsed.data : defaults;
-    return { ...settings, key: localStorage.getItem(KEY_KEY) || undefined };
+    // Production uses the authenticated PaperLab Worker relay, not the external CORS Worker.
+    const baseUrl =
+      !import.meta.env.DEV && (isProxyBaseUrl(settings.baseUrl) || isLegacyCorsWorkerUrl(settings.baseUrl))
+        ? defaults.baseUrl
+        : settings.baseUrl;
+    return { ...settings, baseUrl, key: localStorage.getItem(KEY_KEY) || undefined };
   } catch {
     return defaults;
+  }
+}
+function isLegacyCorsWorkerUrl(value: string): boolean {
+  try {
+    return new URL(value).hostname.toLowerCase() === LEGACY_CORS_WORKER_HOST;
+  } catch {
+    return false;
   }
 }
 export function saveConfig(config: LlmConfig): void {

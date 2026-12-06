@@ -47,7 +47,7 @@ export function AddPapers({
   async function add() {
     setWorking(true);
     setMessage('');
-    const client = createScholarClient({});
+    const client = createScholarClient();
     const result: ProjectPaper[] = [];
     const missing: string[] = [];
     for (const paper of papers)

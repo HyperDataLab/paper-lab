@@ -1,26 +1,51 @@
-const KEY = 'pl.scholar.email';
+const EMAIL_KEY = 'pl.scholar.email';
+const OPENALEX_KEY = 'pl.scholar.openalexKey';
+
+export interface ScholarSettings {
+  email?: string | null;
+  openAlexKey?: string | null;
+}
 
 export function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
 }
 
-export function getScholarEmail() {
+function readSetting(key: string) {
   try {
-    return localStorage.getItem(KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-/** An empty value clears it. Returns false when the address is invalid or storage is unavailable. */
-export function saveScholarEmail(value: string) {
-  const email = value.trim();
-  if (email && !isValidEmail(email)) return false;
+function saveSetting(key: string, value: string, validate: (value: string) => boolean) {
+  const trimmed = value.trim();
+  if (trimmed && !validate(trimmed)) return false;
   try {
-    if (email) localStorage.setItem(KEY, email);
-    else localStorage.removeItem(KEY);
+    if (trimmed) localStorage.setItem(key, trimmed);
+    else localStorage.removeItem(key);
     return true;
   } catch {
     return false;
   }
+}
+
+export function getScholarEmail() {
+  return readSetting(EMAIL_KEY);
+}
+
+export function saveScholarEmail(value: string) {
+  return saveSetting(EMAIL_KEY, value, isValidEmail);
+}
+
+export function getOpenAlexKey() {
+  return readSetting(OPENALEX_KEY);
+}
+
+export function saveOpenAlexKey(value: string) {
+  return saveSetting(OPENALEX_KEY, value, (key) => /^\S{1,128}$/u.test(key));
+}
+
+export function getScholarSettings(): ScholarSettings {
+  return { email: getScholarEmail(), openAlexKey: getOpenAlexKey() };
 }

@@ -127,19 +127,24 @@ and graph reads are L3. See the [Lab KG contract](contracts/lab-kg.md) and [plan
 Semantic step 4 adds a consent-gated question panel on `/lab-kg`. It runs generated read-only SQL against
 `paperlab-kg` and shows the SQL, result rows and concepts used. See the [semantic layer plan](plans/SEMANTIC_LAYER.md).
 
+## Hosting
+
+Cloudflare Workers static assets serve the SPA at `paperlab.hyperdatalab.org`. Existing API Workers keep the lab data in D1 and R2.
+
 ## Open decisions
 
-- Hosting: Firebase Hosting (ADR-0001) or an Oracle Cloud Always Free VM (ADR-0005, proposed). Keep the app
-  host-agnostic: relative `/llm` and `/api/nlp` URLs, no Firebase SDK.
 - spaCy service: optional `SyntaxProvider` (ADR-0004). Built in P6 (2026-11-18) as a container of the topics worker
   (`POST /nlp/parse`), not on the Oracle VM; not deployed yet. The browser uses it only when `VITE_NLP_URL` is set.
   It feeds passive voice and tense per section (`section.<ROLE>.passive`, `section.<ROLE>.tense.*`, wired by P2).
 
 ## ResearchHub project integration
 
-Every PaperLab feature requires a ResearchHub `projectId`, an authenticated HyperDataLab SSO session, and
-server-confirmed project access. ResearchHub hands its active session to PaperLab using a state-checked,
-exact-origin `postMessage`; tokens never travel in URLs. Papers, extraction projects, corpora and paper-level
-analysis live in a versioned R2 workspace. Standalone paragraph writing pages are no longer registered in
-PaperLab's navigation while they move to Writing Lab. See [ADR-0007](adr/0007-researchhub-project-workspaces.md)
-and [ADR-0008](adr/0008-mandatory-researchhub-project-and-session-handoff.md).
+PaperLab always uses HyperDataLab SSO and a server-confirmed ResearchHub `projectId` for project-scoped workspaces.
+When an account has no accessible project, users can create one in PaperLab; the Worker proxies the request to
+ResearchHub, which owns the project record and assigns its SSO owner. ResearchHub can also hand its active session
+to PaperLab using a state-checked, exact-origin `postMessage`; tokens never travel in URLs. Papers, extraction
+projects, corpora and paper-level analysis live in a versioned R2 workspace. Standalone paragraph writing pages are
+no longer registered in PaperLab's navigation while they move to Writing Lab. See
+[ADR-0007](adr/0007-researchhub-project-workspaces.md),
+[ADR-0008](adr/0008-mandatory-researchhub-project-and-session-handoff.md), and
+[ADR-0009](adr/0009-dual-auth-scope.md).

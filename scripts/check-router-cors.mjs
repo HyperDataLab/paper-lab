@@ -1,7 +1,7 @@
 // Checks that an OpenAI-compatible router accepts browser preflight from the deployed SPA.
 // Usage: node scripts/check-router-cors.mjs [baseUrl] [origin]
 const base = process.argv[2] ?? 'https://paper-understanding-cors.nguyenquocan1010.workers.dev/v1';
-const origin = process.argv[3] ?? 'https://hyperdatalab-paragraph-lab.web.app';
+const origin = process.argv[3] ?? 'https://paperlab.hyperdatalab.org';
 
 const res = await fetch(`${base.replace(/\/$/, '')}/chat/completions`, {
   method: 'OPTIONS',

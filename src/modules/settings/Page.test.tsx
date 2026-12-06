@@ -1,11 +1,33 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { LlmProvider } from '@/shared/llm/LlmProvider';
 import { criticModelFor, getConfig } from '@/shared/llm/config';
+import { getOpenAlexKey } from '@/shared/scholar/settings';
 import { chooseSelectOption } from '@/test/selectOption';
 import Page from './Page';
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
+it('saves, reloads and clears the OpenAlex key from the lookup settings', () => {
+  const page = (
+    <LlmProvider>
+      <Page />
+    </LlmProvider>
+  );
+  const view = render(page);
+  const field = () => screen.getByLabelText('Khoá API OpenAlex');
+  const save = () => fireEvent.click(screen.getByRole('button', { name: 'Lưu khoá OpenAlex' }));
+  expect(field()).toHaveAttribute('type', 'password');
+  fireEvent.change(field(), { target: { value: ' demo ' } });
+  save();
+  expect(getOpenAlexKey()).toBe('demo');
+  view.unmount();
+  render(page);
+  expect(field()).toHaveValue('demo');
+  fireEvent.change(field(), { target: { value: '' } });
+  save();
+  expect(getOpenAlexKey()).toBeNull();
+  expect(screen.getByText('Đã xoá khoá OpenAlex.')).toBeInTheDocument();
+});
 it('AR1 saves the separate Critic model and falls back to the lead after reset', () => {
   render(
     <LlmProvider>

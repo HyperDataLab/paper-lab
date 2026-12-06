@@ -79,7 +79,7 @@ README của `E:\Project SWP\SLR_Paper_Fetcher` mô tả DOI/CSV/Excel, tìm/t�
 
 Trong PaperLab đã thấy DOI library, arXiv download, PDF attachment, PDF.js parser, OpenAlex và các phân tích tương tự ở một số tầng. Chưa thấy PaperLab gọi GROBID hoặc API của Fetcher để tái sử dụng full-text map. Vì vậy không nên ghi “đã tích hợp Fetcher”; chính xác hơn là **có phần chức năng tương tự được xây riêng, tích hợp hệ thống chưa xác nhận**.
 
-Kiến trúc cần được quyết định trước khi ghép: PaperLab được mô tả là SPA Firebase/local-first/IndexedDB; Fetcher là FastAPI/Docker/SQLite cùng các dịch vụ GROBID và AI. Tham khảo `docs/adr/0001-static-spa-firebase-hosting.md`, `docs/adr/0002-local-first-storage.md`, `docs/adr/0005-self-host-on-oracle-cloud.md`.
+PaperLab chạy trên Cloudflare Workers static assets. Các API Worker lưu dữ liệu trong D1 và R2. Fetcher dùng FastAPI/Docker/SQLite cùng các dịch vụ GROBID và AI. Cần thống nhất cách tích hợp hai kiến trúc trước khi ghép.
 
 ## Flow phát triển đề xuất
 

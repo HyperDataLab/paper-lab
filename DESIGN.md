@@ -38,7 +38,7 @@ product will keep adding modules (Section/IMRaD, Citation, Figure captions, Batc
 ```
 
 - Items come from `src/app/modules.ts`. Each `ModuleDefinition` has `id`, `label` (vi), `icon`, `path`,
-  `group: 'analysis' | 'paper' | 'data' | 'labs' | 'system'`, `order`, `status: 'ready' | 'beta' | 'soon'`, `page` (lazy).
+  `group: 'home' | 'analysis' | 'paper' | 'data' | 'system'`, `order`, `status: 'ready' | 'beta' | 'soon'`, `page` (lazy).
 - Groups run **BÀI BÁO**, one **Đoạn văn** entry, **DỮ LIỆU**, then system. The app opens on the paper list. Paper work comes first because
   it is the product's main job; single-paragraph tools are secondary.
 - Group titles are sentence case (Nghiên cứu, Viết, Dữ liệu), never all caps. `soon` modules render disabled with a
@@ -382,10 +382,10 @@ The profile has five dimensions (Khoa học, Lập luận, Diễn ngôn, Viết 
 - The PDF scrolls with its column: there is one scrollbar. The sticky toolbar holds, in order: the way back (when there is one), page field, previous/next, zoom, fit width and the storage badge; on its second row "Tìm trong bài" (Enter searches the paper's text and outlines the first match; ‹ › step through matches, with "2/7") and "Mục" (jumps to a section's first page). The page field moves the PDF on Enter or when it is left, not on every keystroke.
 - **A way back.** A source opened from Summary, or from a space through the drawer's "Mở trong PDF", shows "← Quay lại Summary" (or the space's name) at the start of the toolbar; it returns to that tab at the same scroll position. Going anywhere else ends it.
 - A mark pressed while the analysis is hidden shows the right column again with its finding.
-- The PDF lives in the lab's storage (R2, keyed by the file's SHA-256). It is sent there when the paper is imported or the file is attached, and read back from there, held in memory for the session only. Opening it needs a lab account (Google, @hyperdatalab.org only). The toolbar badge reads "Đã lưu trong kho lab".
+- The PDF lives in the lab's storage (R2, keyed by the file's SHA-256). It is sent there when the paper is imported or the file is attached, and read back from there, held in memory for the session only. Opening it requires HyperDataLab SSO and a selected ResearchHub project. The toolbar badge reads "Đã lưu trong kho lab".
 - A paper imported before PDFs were kept offers "Gắn PDF gốc". The file is accepted only when its hash matches the one recorded at import.
 - What was found in the paper is drawn on the PDF too: a translucent box in the criterion's colour over the words, with the same underline style as in Text (solid, double, dotted, dashed). Findings to review are stronger than analysis marks. Pressing a box opens what it stands for. Claims, Evidence and Sources are drawn; Writing marks are not, since they would cover the page. A passage opened from Issues gets an accent outline that pulses once and is scrolled into the upper part of the view. Passages are matched to the PDF text with the paragraph's text around them, never guessed; when one cannot be found, the page opens and the toolbar says so.
-- Analysis never needs the account; it only decides where the original file is kept. Privacy copy on import screens says exactly this.
+- Analysis uses the same signed-in project workspace. Sending text to the model also requires privacy consent.
 
 ## 15. Reader's summary
 
@@ -454,7 +454,3 @@ authors, venue, year and DOI. Parser counts belong in Minh bạch.
 ## Topic and gap check
 
 Research Design starts with a researcher-owned topic, neighbouring papers, debate, convergence, optional or review-track PICO, plain summary and decision. The checklist presents thresholds as suggestions and lets the researcher copy the statement into a chosen question. Future tools supply leads; they do not decide the topic or gap.
-
-## Playground
-
-The Thử nghiệm sidebar group opens Playground for testing lab research tools. Tools are grouped by purpose, with server-provided descriptions and forms generated from their input schemas. Results and the last ten runs remain only in the current page session.

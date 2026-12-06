@@ -10,7 +10,7 @@ export async function lookupPaperMetadata(
 ) {
   const doi = normalizeDoi(context?.paperDoi ?? paperDoi(paper) ?? '');
   if (context?.metadata || !doi) return context;
-  const metadata = await createScholarClient({}).paperMetadata(doi);
+  const metadata = await createScholarClient().paperMetadata(doi);
   if (!metadata) return context;
   return save({
     schemaVersion: 1,

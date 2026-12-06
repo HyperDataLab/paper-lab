@@ -6,6 +6,7 @@ import {
   mapOpenAlexKeywords,
   mapUnpaywall,
   mergeLookups,
+  normalizeDoi,
   type CrossrefLookup,
   type LookupPatch,
   type OaLookup,
@@ -18,6 +19,8 @@ import {
   type WorkStatus,
 } from '@/core/scholarlyContext';
 import { guardPaperSize } from '@/shared/paper/sizeGuard';
+import { needsOpenAlexKey, OPENALEX_KEY_HINT, openAlexRequestUrl } from './openAlexRequest';
+import { getScholarSettings, type ScholarSettings } from './settings';
 
 type Deps = { fetch: typeof fetch; sleep: (ms: number) => Promise<void> };
 const defaults: Deps = {
@@ -25,22 +28,29 @@ const defaults: Deps = {
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };
 export class ScholarHttpError extends Error {
-  constructor(readonly status: number) {
-    super(`HTTP ${status}`);
+  constructor(
+    readonly status: number,
+    message = `HTTP ${status}`,
+  ) {
+    super(message);
   }
 }
 const STATUS_BATCH = 50;
 export type LookupOutcome = { found: true; patch: LookupPatch } | { found: false };
 
-export function createScholarClient(options: { email?: string | null }, deps: Deps = defaults) {
+export function createScholarClient(options: ScholarSettings = getScholarSettings(), deps: Deps = defaults) {
   /** Returns null when the record does not exist. Throttling and server errors are retried with backoff. */
   async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
+    const requestUrl = openAlexRequestUrl(url, options.openAlexKey);
     for (let attempt = 0; ; attempt++) {
-      const response = await deps.fetch(url, { signal });
+      const response = await deps.fetch(requestUrl.href, { signal });
       if (response.ok) return response.json();
       if (response.status === 404) return null;
       if (attempt >= 2 || (response.status !== 429 && response.status < 500))
-        throw new ScholarHttpError(response.status);
+        throw new ScholarHttpError(
+          response.status,
+          needsOpenAlexKey(requestUrl, response.status) ? OPENALEX_KEY_HINT : undefined,
+        );
       const seconds = Number(response.headers.get('Retry-After'));
       await deps.sleep(seconds > 0 ? seconds * 1000 : 800 * 2 ** attempt);
     }
@@ -142,6 +152,29 @@ export function createScholarClient(options: { email?: string | null }, deps: De
       signal,
     )) as { keywords?: unknown } | null;
     return work ? mapOpenAlexKeywords(work.keywords) : null;
+  }
+  /** Fetches up to STATUS_BATCH DOI keyword records in one OpenAlex request. */
+  async function workKeywordsBatch(dois: string[], signal?: AbortSignal) {
+    const uniqueDois = [...new Set(dois.flatMap((doi) => normalizeDoi(doi) ?? []))];
+    const keywords = new Map<string, ReturnType<typeof mapOpenAlexKeywords>>();
+    for (let start = 0; start < uniqueDois.length; start += STATUS_BATCH) {
+      const filter = uniqueDois
+        .slice(start, start + STATUS_BATCH)
+        .map(encodeURIComponent)
+        .join('|');
+      const body = (await getJson(
+        `https://api.openalex.org/works?filter=doi:${filter}&select=doi,keywords&per-page=${STATUS_BATCH}`,
+        signal,
+      )) as { results?: unknown[] } | null;
+      for (const raw of body?.results ?? []) {
+        if (!raw || typeof raw !== 'object' || !('doi' in raw)) continue;
+        const work = raw as { doi?: unknown; keywords?: unknown };
+        if (typeof work.doi !== 'string') continue;
+        const doi = normalizeDoi(work.doi);
+        if (doi) keywords.set(doi, mapOpenAlexKeywords(work.keywords));
+      }
+    }
+    return keywords;
   }
   /** Only the DOI leaves the browser. Null when OpenAlex has no record or no abstract. */
   async function workAbstract(doi: string, signal?: AbortSignal) {
@@ -248,6 +281,7 @@ export function createScholarClient(options: { email?: string | null }, deps: De
     workStatuses,
     paperMetadata,
     workKeywords,
+    workKeywordsBatch,
     workAbstract,
     searchWorks,
     citationWorks,
