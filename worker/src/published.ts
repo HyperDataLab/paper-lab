@@ -1,11 +1,11 @@
 import { r2Prefix, type ProjectScope } from './scope';
 import type { Deps } from './app';
 import { completeFactRequest, readFactRequest } from './factRequests';
+import { MAX_MODEL_BYTES, modelKey as publishedModelKey, writeModel } from './publishModel';
 
 const PREFIX = (projectId: ProjectScope) => r2Prefix(projectId, 'published');
 const MODEL_PATH =
   /^\/v1\/papers\/(sha256-[0-9a-f]{64}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(model|experiment-facts)$/;
-const MAX_BYTES = 10 * 1024 * 1024;
 type Headers = Record<string, string>;
 const json = (status: number, value: unknown, headers: Headers) =>
   new Response(JSON.stringify(value), {
@@ -66,7 +66,7 @@ export async function handlePublished(deps: Deps, request: Request, email: strin
     return publishedError(400, 'bad_request', 'Invalid path or method.', headers);
   const id = match[1] as string;
   const isFacts = match[2] === 'experiment-facts';
-  const modelKey = `${PREFIX(deps.projectId)}${id}/model.json`;
+  const modelKey = publishedModelKey(deps.projectId, id);
   const key = isFacts ? `${PREFIX(deps.projectId)}${id}/experiment-facts.json` : modelKey;
   if (request.method === 'GET') {
     const object = await deps.bucket.get(key);
@@ -85,10 +85,10 @@ export async function handlePublished(deps: Deps, request: Request, email: strin
   const publishedModel = isFacts ? await deps.bucket.head(modelKey) : null;
   if (isFacts && !publishedModel)
     return publishedError(404, 'not_found', `Paper ${id} was not found.`, headers);
-  if (Number(request.headers.get('content-length')) > MAX_BYTES)
+  if (Number(request.headers.get('content-length')) > MAX_MODEL_BYTES)
     return publishedError(413, 'bad_request', 'Model exceeds 10 MiB.', headers);
   const body = await request.arrayBuffer();
-  if (body.byteLength > MAX_BYTES)
+  if (body.byteLength > MAX_MODEL_BYTES)
     return publishedError(413, 'bad_request', 'Model exceeds 10 MiB.', headers);
   let value: Record<string, unknown> | undefined;
   try {
@@ -161,18 +161,14 @@ export async function handlePublished(deps: Deps, request: Request, email: strin
       headers,
     );
   const updatedAt = deps.now().toISOString();
-  await deps.bucket.put(key, body, {
-    httpMetadata: { contentType: 'application/json' },
-    customMetadata: {
-      title: metadata?.title as string,
-      doi: typeof metadata?.doi === 'string' ? metadata.doi : '',
-      sourceSha256,
-      schemaVersion: 'paper-model-v1',
-      updatedAt,
-      publishedBy: email,
-      contentEtag: etag,
-      experimentFacts: existing?.customMetadata?.experimentFacts ?? 'none',
-    },
+  await writeModel(deps.bucket, key, body, {
+    title: metadata?.title as string,
+    doi: typeof metadata?.doi === 'string' ? metadata.doi : '',
+    sourceSha256,
+    updatedAt,
+    publishedBy: email,
+    contentEtag: etag,
+    experimentFacts: existing?.customMetadata?.experimentFacts ?? 'none',
   });
   return json(200, { paperId: id, etag, updatedAt, unchanged: false }, headers);
 }

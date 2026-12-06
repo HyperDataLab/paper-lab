@@ -8,6 +8,10 @@ import { configuredKg, type D1Database, type KgBindings } from './kg/bindings';
 import { drainKgQueue } from './kg/ingest';
 import { configuredPassages, type PassageVectorIndex } from './passages/bindings';
 import { drainPassageQueue } from './passages/index';
+import { drainFulltext } from './fulltext/drain';
+import { consumeAnalysis, type AnalysisMessage, type AnalysisQueue } from './fulltext/analysis';
+import type { FetchHub } from './fulltext/hub';
+import { ingestPdf, type IngestEnv } from './fulltext/ingestPdf';
 
 export { GrobidContainer } from './grobid';
 
@@ -28,6 +32,8 @@ interface Env extends KgBindings {
   /** Base URL of the topics worker that serves POST /nlp/parse; unset → POST /v1/measure skips passive and tense. */
   NLP_URL?: string;
   DATA?: D1Database;
+  FULLTEXT_QUEUE?: AnalysisQueue;
+  FETCH_HUB?: FetchHub;
   PASSAGE_VECTORS?: PassageVectorIndex;
   SCIATLAS_API_KEY?: string;
 }
@@ -308,10 +314,25 @@ export default {
         sciatlasKey: env.SCIATLAS_API_KEY,
         kg: env,
         data: env.DATA,
+        fulltextQueue: env.FULLTEXT_QUEUE,
         passageVectors: env.PASSAGE_VECTORS,
       },
       request,
     );
+  },
+  async queue(
+    batch: { messages: readonly AnalysisMessage[] },
+    env: Pick<Env, 'DATA' | 'BUCKET' | 'GROBID'>,
+  ): Promise<void> {
+    if (!env.DATA) throw new Error('Analysis requires the DATA binding');
+    const ingestEnv: IngestEnv = {
+      bucket: env.BUCKET,
+      data: env.DATA,
+      grobid: (pdf) => processPdf(env.GROBID, pdf),
+      now: () => new Date(),
+    };
+    for (const message of batch.messages)
+      await consumeAnalysis(env.DATA, message, (input) => ingestPdf(ingestEnv, input), ingestEnv.now);
   },
   async scheduled(_event: unknown, env: Env): Promise<void> {
     const kg = configuredKg(env);
@@ -336,6 +357,11 @@ export default {
     } catch (error) {
       // A missing migration or a D1 outage must not stop the orphan-body collector below.
       console.error('Passage indexing failed', error instanceof Error ? error.name : 'unknown');
+    }
+    try {
+      await drainFulltext(env, new Date());
+    } catch (error) {
+      console.error('Full-text sync failed', error instanceof Error ? error.name : 'unknown');
     }
     if (env.DATA) await collectOrphanBodies(env.DATA, env.BUCKET, new Date());
   },

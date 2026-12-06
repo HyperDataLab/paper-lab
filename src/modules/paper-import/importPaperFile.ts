@@ -1,5 +1,6 @@
 import type { Paper } from '@/core/schemas';
-import { PAPER_PARSER_VERSION, segmentPaper } from '@/core/paper';
+import { segmentPaper } from '@/core/paper';
+import { importedPaper } from '@/core/paper/importedPaper';
 import { guardPaperSize } from '@/shared/paper/sizeGuard';
 import { parseLatex } from '@/shared/paper/latexParser';
 import { parseMarkdown, parsePlainText } from '@/shared/paper/markdownParser';
@@ -96,19 +97,18 @@ async function importFile(
   }
   storedPdf?.signal?.throwIfAborted();
   const at = new Date().toISOString();
-  return repo.papers.create({
-    schemaVersion: 1,
-    id: crypto.randomUUID(),
-    title: options.title || fileName.replace(/\.[^.]+$/, ''),
-    createdAt: at,
-    updatedAt: at,
-    source: {
-      kind: ext === 'tex' ? 'latex' : ext === 'md' ? 'markdown' : ext === 'txt' ? 'text' : 'pdf',
-      fileName,
-      pageCount,
-      sha256,
-      parserVersion: PAPER_PARSER_VERSION,
-    },
-    ...parsed,
-  });
+  return repo.papers.create(
+    importedPaper(
+      parsed,
+      {
+        kind: ext === 'tex' ? 'latex' : ext === 'md' ? 'markdown' : ext === 'txt' ? 'text' : 'pdf',
+        fileName,
+        pageCount,
+        sha256,
+      },
+      crypto.randomUUID(),
+      at,
+      options.title,
+    ),
+  );
 }

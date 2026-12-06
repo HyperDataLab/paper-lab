@@ -46,6 +46,13 @@ The P2 batch runs up to five paragraph or transition requests concurrently, with
 | F3  | OpenAlex classification and filters                                     | ✅     |
 | F4  | Hyland stance and engagement                                            | ✅     |
 
+ADR-0012 phases 1–3 connect engine DOI requests to R2, OpenAlex and Paper Fetch Hub. The Worker groups Hub
+requests by original requester and sends acquired PDFs to the analysis queue. The consumer builds the lab
+paper with PDF.js, enriches it with GROBID and publishes models for papers with at least two sections and
+3,000 body characters. A ready task carries the published paper ID. The passage index uses the paper's local
+UUID. Admins can filter and page through DOI states at `/admin/fulltext` and upload a PDF for a failed or
+missing paper to restart analysis.
+
 ## Paper measurement extraction (`docs/PRD_Measurement.md`)
 
 | #   | Slice                                                                 | Status |

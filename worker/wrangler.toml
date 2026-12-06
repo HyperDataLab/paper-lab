@@ -30,6 +30,17 @@ LLM_ALLOWED_HOSTS = "9router.dcloud.io.vn,9router.oraltest.site"
 [triggers]
 crons = ["*/5 * * * *"]
 
+[[queues.producers]]
+binding = "FULLTEXT_QUEUE"
+queue = "paperlab-fulltext"
+
+[[queues.consumers]]
+queue = "paperlab-fulltext"
+max_batch_size = 1
+max_concurrency = 1
+max_retries = 3
+dead_letter_queue = "paperlab-fulltext-dlq"
+
 [[d1_databases]]
 binding = "KG"
 database_name = "paperlab-kg"
@@ -63,6 +74,11 @@ bucket_name = "paper-fetch"
 binding = "RESEARCH_HUB"
 service = "research-hub-files"
 remote = true
+
+[[services]]
+binding = "FETCH_HUB"
+service = "paper-fetch-worker"
+entrypoint = "LabRpc"
 
 # The CRF image fits the available memory without the larger deep-learning models.
 # Bumping the GROBID image version also requires changing GROBID_CACHE_TAG.

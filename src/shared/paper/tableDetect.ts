@@ -1,4 +1,4 @@
-import type { PaperTable } from '@/core/schemas';
+import type { PaperTable } from '../../core/schemas/paper';
 
 /** A positioned text item as grouped by `itemsToLines`. */
 export interface DetectablePart {
