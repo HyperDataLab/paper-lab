@@ -15,3 +15,7 @@ firebase-debug.log*
 .vscode/*
 !.vscode/extensions.json
 *.pdf
+
+# Wrangler local state
+.wrangler/
+.dev.vars

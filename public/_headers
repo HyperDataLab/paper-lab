@@ -1,0 +1,9 @@
+/*
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; frame-src 'none'; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.workers.dev https://rpr-grobid-gateway.hpl-storage.workers.dev https://researchhub.hyperdatalab.org https://paperlab-pdf-worker.hyperdatalab.workers.dev https://paperlab-topics-worker.hyperdatalab.workers.dev https://writingbank-worker.hyperdatalab.workers.dev https://writing-lab-api.hyperdatalab.workers.dev https://9router.oraltest.site https://api.openalex.org https://api.crossref.org https://api.unpaywall.org https://api.semanticscholar.org https://www.ebi.ac.uk https://arxiv.org; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

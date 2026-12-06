@@ -1,9 +1,7 @@
-// The PaperLab SPA always signs in through SSO; the Worker keeps Firebase compatibility for lab integrations.
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthValue } from '@/shared/auth/authContext';
-import { resolveAuthMode } from '@/shared/auth/config';
 import { PDF_WORKER_URL, projectScopedUrl } from '@/shared/pdfStore';
 import { LAB_SCOPE, projectHeader } from '@/shared/scope';
 import { StorageProvider, useHubProjectId } from '@/shared/storage/StorageProvider';
@@ -25,15 +23,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('auth mode selection', () => {
-  it('always uses SSO regardless of environment and legacy mode values', () => {
-    expect(resolveAuthMode('firebase', 'client')).toBe('sso');
-    expect(resolveAuthMode('sso', '')).toBe('sso');
-    expect(resolveAuthMode(undefined, 'client')).toBe('sso');
-    expect(resolveAuthMode(undefined, '')).toBe('sso');
-    expect(resolveAuthMode('other', undefined)).toBe('sso');
-  });
-
+describe('worker request scope', () => {
   it('sends a project id only for a project scope', () => {
     expect(projectHeader(LAB_SCOPE)).toEqual({});
     expect(projectHeader(null)).toEqual({});
@@ -69,7 +59,6 @@ describe('SSO build (project scope)', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
     const value: AuthValue = {
-      mode: 'sso',
       user: { uid: 'sso-uid', email: 'member@hyperdatalab.org', name: null },
       ready: true,
       error: '',
@@ -93,35 +82,5 @@ describe('SSO build (project scope)', () => {
     expect(me?.headers.get('Authorization')).toBe('Bearer sso-access-token');
     expect(me?.headers.get('X-Project-Id')).toBe(PROJECT_ID);
     expect(me?.url).toContain(`projectId=${PROJECT_ID}`);
-  });
-
-  it('in Firebase mode the same provider gives the lab scope, whatever project the link names', async () => {
-    const fetchMock = vi.fn(async () => Response.json({ email: 'member@hyperdatalab.org', admin: false }));
-    vi.stubGlobal('fetch', fetchMock);
-    const value: AuthValue = {
-      mode: 'firebase',
-      user: { uid: 'firebase-uid', email: 'member@hyperdatalab.org', name: null },
-      ready: true,
-      error: '',
-      signIn: vi.fn(async () => {}),
-      signOut: vi.fn(async () => {}),
-      getAccessToken: async () => 'firebase-id-token',
-      getIdToken: async () => 'firebase-id-token',
-    };
-    function Scope() {
-      return <p>scope {useHubProjectId()}</p>;
-    }
-    render(
-      <AuthContext.Provider value={value}>
-        <StorageProvider projectId={PROJECT_ID}>
-          <Scope />
-        </StorageProvider>
-      </AuthContext.Provider>,
-    );
-    expect(await screen.findByText(`scope ${LAB_SCOPE}`)).toBeInTheDocument();
-    const [me] = workerCalls(fetchMock);
-    expect(me?.headers.get('Authorization')).toBe('Bearer firebase-id-token');
-    expect(me?.headers.has('X-Project-Id')).toBe(false);
-    expect(me?.url).not.toContain('projectId=');
   });
 });

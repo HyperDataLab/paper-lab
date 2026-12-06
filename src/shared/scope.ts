@@ -1,10 +1,8 @@
 /**
  * Data scope of the worker requests (ADR 0008).
  *
- * The Firebase build (web.app) works in lab scope: the lab's global store, with no ResearchHub project. Its
- * `useHubProjectId()` is `LAB_SCOPE`, so pages that need "a scope" work unchanged, and every worker client sends
- * neither `X-Project-Id` nor `?projectId=` for it. The SSO build (paperlab.hyperdatalab.org) sends the selected
- * ResearchHub project id, which gives project scope.
+ * PaperLab sends the selected ResearchHub project id. Worker integrations can also access the lab's global
+ * store by omitting both the project header and query parameter. LAB_SCOPE represents that scope in clients.
  */
 export const LAB_SCOPE = 'lab';
 

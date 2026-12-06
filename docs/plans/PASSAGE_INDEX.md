@@ -108,7 +108,7 @@ curl -X POST "$WORKER/v1/passages/reindex" -H "Authorization: Bearer $SSO_TOKEN"
 ```
 
 or press "Lập chỉ mục lại" on each corpus. The cron indexes about 10 papers every 5 minutes;
-`GET /v1/passages/status` shows progress. Deploy the worker before Firebase Hosting so the panel finds its routes.
+`GET /v1/passages/status` shows progress. Deploy the API Worker before the Cloudflare-hosted SPA so the panel finds its routes.
 
 ## Agents
 

@@ -10,7 +10,6 @@ import { Skeleton } from '@/shared/ui/Skeleton';
 import { StorageProvider, StorageStatus } from '@/shared/storage/StorageProvider';
 import { LlmProvider } from '@/shared/llm/LlmProvider';
 import { AuthProvider } from '@/shared/auth/AuthProvider';
-import { useAuth } from '@/shared/auth/authContext';
 import { AccountButton } from './AccountButton';
 import { CommandPalette } from './CommandPalette';
 import { modules } from './modules';
@@ -49,10 +48,9 @@ function AppContent() {
   const [drawer, setDrawer] = useState(false);
   const [theme, setTheme] = useState<Theme>(readTheme);
   const closeDrawer = useCallback(() => setDrawer(false), []);
-  const { mode } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const rawProjectId = mode === 'firebase' ? null : new URLSearchParams(location.search).get('projectId');
+  const rawProjectId = new URLSearchParams(location.search).get('projectId');
   const validProjectId =
     rawProjectId &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(rawProjectId)

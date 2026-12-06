@@ -176,11 +176,6 @@ async function revokeSession(session: SsoSession | null) {
 
 /** PaperLab always signs in through HyperDataLab SSO and opens a selected ResearchHub project. */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  return <SsoAuthProvider>{children}</SsoAuthProvider>;
-}
-
-/** HyperDataLab SSO with ResearchHub session handoff; its access token gives project scope on the workers. */
-export function SsoAuthProvider({ children }: { children: ReactNode }) {
   const isCallback =
     window.location.pathname ===
     new URL(SSO_CALLBACK_URL || `${window.location.origin}/auth/callback`).pathname;
@@ -411,7 +406,6 @@ export function SsoAuthProvider({ children }: { children: ReactNode }) {
   );
   const value = useMemo(
     () => ({
-      mode: 'sso' as const,
       user,
       ready,
       error,

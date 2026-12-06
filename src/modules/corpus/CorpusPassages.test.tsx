@@ -87,7 +87,7 @@ it('searches the corpus passages and links each hit to its paragraph', async () 
   expect(JSON.parse(String(reindexCall?.[1]?.body))).toEqual({ corpusId: value.id });
 });
 
-it('searches in lab scope (Firebase build) without sending a project id', async () => {
+it('searches in lab scope without sending a project id', async () => {
   mocks.user = { uid: 'u-1' };
   mocks.project = 'lab';
   mocks.token.mockResolvedValue('token');

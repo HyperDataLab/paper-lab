@@ -22,16 +22,7 @@ export function ProjectSelectionGate({
   projectId: string | null;
   children: ReactNode;
 }) {
-  const {
-    mode = 'sso',
-    user,
-    ready,
-    error: authError,
-    signIn,
-    signOut,
-    getAccessToken,
-    getIdToken,
-  } = useAuth();
+  const { user, ready, error: authError, signIn, signOut, getAccessToken, getIdToken } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [projectList, setProjectList] = useState<ProjectListState | null>(null);
@@ -47,7 +38,7 @@ export function ProjectSelectionGate({
   const hasNoProjects = projects?.length === 0;
 
   useEffect(() => {
-    if (mode === 'firebase' || projectId || !user || !ready) return;
+    if (projectId || !user || !ready) return;
     const controller = new AbortController();
     void (async () => {
       const token = getAccessToken ? await getAccessToken() : await getIdToken();
@@ -66,9 +57,8 @@ export function ProjectSelectionGate({
       }
     });
     return () => controller.abort();
-  }, [getAccessToken, getIdToken, mode, projectId, ready, retryKey, user]);
+  }, [getAccessToken, getIdToken, projectId, ready, retryKey, user]);
 
-  if (mode === 'firebase') return children;
   if (projectId) return children;
   if (!ready) return <Loading label="Đang kiểm tra phiên đăng nhập…" />;
 

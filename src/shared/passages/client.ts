@@ -43,7 +43,7 @@ async function request(
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
-        // Lab scope (`LAB_SCOPE`, the Firebase build) sends no project id (ADR-0009).
+        // Worker requests in lab scope omit the project id (ADR-0009).
         ...projectHeader(projectId),
         ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
       },
