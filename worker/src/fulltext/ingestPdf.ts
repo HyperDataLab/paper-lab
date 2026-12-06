@@ -9,7 +9,8 @@ import { GrobidRecordSchema, GrobidResultSchema } from '../../../src/core/schema
 import type { Paper } from '../../../src/core/schemas/paper';
 import type { StoreEnv } from '../data/store';
 import type { Deps } from '../deps';
-import { GrobidFailure, grobidFulltext, sha256Hex } from '../grobidFulltext';
+import { GrobidFailure, grobidFulltext } from '../grobidFulltext';
+import { sha256Hex } from '../hash';
 import { MAX_PDF_BYTES } from '../limits';
 import { LAB_PASSAGE_SCOPE } from '../passages/bindings';
 import { enqueuePapers } from '../passages';

@@ -1,6 +1,6 @@
 import { NotAllowedError } from './auth';
 import { GrobidStartingError } from './grobid-error';
-import { GrobidFailure, grobidFulltext, sha256Hex } from './grobidFulltext';
+import { GrobidFailure, grobidFulltext } from './grobidFulltext';
 import { handlePublished, publishedError } from './published';
 import { handlePlans } from './plans';
 import { handleMeasure, MEASURE_PATH } from './measure';

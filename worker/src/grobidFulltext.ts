@@ -3,11 +3,6 @@ import { GrobidStartingError } from './grobid-error';
 
 export const GROBID_CACHE_TAG = 'grobid-0.9.0-crf';
 
-export async function sha256Hex(data: ArrayBuffer) {
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
 export class GrobidFailure extends Error {
   constructor(
     message: string,
