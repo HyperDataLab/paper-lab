@@ -54,6 +54,36 @@ second OpenAlex lookup from Cloudflare. The Worker accepts only public HTTPS URL
 requires a `%PDF-` signature and limits the file to 25 MiB. The PDF is validated in memory and is not stored in
 R2. Add local dev origins to `ALLOWED_ORIGINS` before using the route from Vite.
 
+## Engine full-text requests
+
+The `/v1/fulltext` routes accept the same lab sign-ins as `/v1/papers`. A project scope header or query
+parameter returns 400. The optional project UUID in the POST body identifies the engine run for tracing.
+
+| Method and path                           | Contract                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /v1/fulltext/requests`              | Send `{runId, projectId?, dois, required?}` with a 1–200 character run ID, 1–200 DOI strings and an optional required subset. Returns 201 with `{requestId, items, invalid}`. Each distinct valid DOI has a Hub-compatible `doiKey`, a `state` and, when available, `paperId` or `reason`. |
+| `GET /v1/fulltext/requests/{id}`          | Returns the run ID, creation time, current items, counts by state and `readyShare` (ready items divided by all stored items, zero for an empty request). An unknown ID returns 404.                                                                                                        |
+| `GET /v1/fulltext/items?state=&cursor=`   | Lists up to 100 shared lab tasks in DOI-key order, including acquisition and analysis details. Pass the returned `nextCursor` and the same optional state filter for the next page.                                                                                                        |
+| `POST /v1/fulltext/items/{doiKey}/upload` | Admins can send an `application/pdf` body of at most 25 MiB starting with `%PDF-`. Returns 202 with the DOI key, SHA-256 and R2 key after queueing analysis.                                                                                                                               |
+
+Migration `migrations-data/0006_fulltext.sql` adds run records, request membership (including the required flag)
+and one shared task per normalized DOI. A published lab model makes the task ready immediately. A later request
+reopens a failed or missing task once its terminal state is more than 24 hours old.
+
+Every five minutes the Worker takes up to 50 eligible tasks. It checks `papers/{doiKey}.pdf` in R2, then the
+OpenAlex OA PDF, then submits any remaining DOIs in a batch over the optional `FETCH_HUB` RPC service binding.
+The request tag carries the original requester's email. Without the binding, a source miss becomes
+`not_found` with reason `no_source`. Hub submissions enter `downloading`. Polls are batched and spaced at
+least ten minutes apart per task. A completed download goes to analysis. A Hub failure or more than seven
+days in `needs_human` ends in `not_found`.
+
+PDFs for analysis live at `paperlab/pdfs/{sha256}.pdf`. The `FULLTEXT_QUEUE` producer sends
+`{doiKey, sha256, r2Key, source}` to `paperlab-fulltext`. A pending send stays in D1 for cron to retry.
+One consumer processes one message at a time and records `analysing`, then `ready` with the paper ID or
+`failed` with the ingestion reason. Phase 2 uses the ingestion stub, which returns `not_implemented`
+with detail `phase 3`. A thrown ingestion error has three retries. On the fourth failed delivery the task
+records `analysis_error` and Queues forwards the message to `paperlab-fulltext-dlq`.
+
 ## Published paper models
 
 All `/v1` routes require a valid HyperDataLab SSO access token for the configured organization domain. Errors are

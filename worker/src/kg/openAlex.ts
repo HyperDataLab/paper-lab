@@ -37,6 +37,11 @@ export function openAlexClient(fetcher: typeof fetch, mailto?: string, apiKey?: 
     }
   }
   return {
+    async oaPdfUrl(doi: string) {
+      const raw = await get(`/https://doi.org/${encodeURIComponent(doi)}`, { select: 'best_oa_location' });
+      const location = z.object({ best_oa_location: z.object({ pdf_url: z.string().nullish() }).nullish() });
+      return location.parse(raw).best_oa_location?.pdf_url ?? null;
+    },
     work: (id: string) =>
       get(`/${paperId(id) ?? `https://doi.org/${encodeURIComponent(id)}`}`, { select: OPENALEX_WORK_SELECT }),
     async citing(id: string) {
