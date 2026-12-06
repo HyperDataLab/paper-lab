@@ -12,7 +12,7 @@ import { defaultScreen } from '@/shared/autoresearch/screening';
 import { projectTools } from '@/shared/autoresearch/project-tools';
 import { modelsFor, runStage } from '@/shared/autoresearch/runner';
 import { useAuth } from '@/shared/auth/authContext';
-import { createLabResearchClient, LAB_RESEARCH_URL } from '@/shared/labResearch';
+import { createLiteratureClient } from '@/shared/literature/client';
 import { criticModelFor } from '@/shared/llm/config';
 import { requireAutoResearchConsent } from '@/shared/llm/consent';
 import { useLlm } from '@/shared/llm/LlmProvider';
@@ -115,10 +115,7 @@ export function useAutoResearch(project: ExtractionProject, bank: BankDoc | null
           now,
           getRun: () => latest,
           scholar: createScholarClient({ email: getScholarEmail() }),
-          lab:
-            user && LAB_RESEARCH_URL
-              ? createLabResearchClient({ baseUrl: LAB_RESEARCH_URL, getToken: getIdToken })
-              : null,
+          literature: createLiteratureClient({ email: getScholarEmail() }),
         });
         await runStage(run, stage, {
           ...tools,

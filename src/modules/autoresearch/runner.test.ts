@@ -150,6 +150,7 @@ it('AR3 walks S1–S12 through storage, supervisors and human gates, then record
       'test',
       { runId: run.id, revision: run.revision, designVersion: researchDesign.version },
     );
+  const searchPapers = vi.fn().mockResolvedValue({ results: [], total_estimate: 0 });
   const tools = projectTools({
     project,
     repo,
@@ -157,9 +158,11 @@ it('AR3 walks S1–S12 through storage, supervisors and human gates, then record
     getRun: () => run,
     requireConsent,
     bank,
-    lab: null,
+    literature: { searchPapers },
     scholar: createScholarClient({}),
   });
+  expect(await tools.read('search_lab_kg', 'calibration')).toEqual({ results: [], total_estimate: 0 });
+  expect(searchPapers).toHaveBeenCalledWith({ query: 'calibration', limit: 5 }, undefined);
   const read = vi.fn(tools.read);
   run = await repo.autoresearch.save(await approveCharter(run, charter, at, null));
   let checkpoint;

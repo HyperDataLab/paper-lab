@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { AuditItem } from '@/core/referenceAudit/schema';
 import type { PaperContextRecord } from '@/core/schemas';
 import type { ReferenceItem } from '@/core/scholarlyContext';
-import { labResearchErrorMessage } from '@/shared/labResearch';
+import { literatureErrorMessage } from '@/shared/literature/client';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Checkbox } from '@/shared/ui/Checkbox';
@@ -52,7 +52,7 @@ export function ReferenceAudit({
         Chỉ đối chiếu metadata. Mục chưa tìm được có thể là sách, báo cáo hoặc nguồn ngoài Crossref và cần
         kiểm tra thủ công. Kết quả không kết luận tài liệu được bịa ra.
       </p>
-      <p>Nội dung từng references hoặc DOI sẽ được gửi tới máy chủ nghiên cứu của lab.</p>
+      <p>Nội dung từng tài liệu tham khảo hoặc DOI sẽ được gửi tới Crossref.</p>
       {references.length > 400 && <p>Chỉ đối chiếu 400 tài liệu đầu tiên.</p>}
       <Button disabled={tool.running || references.length === 0} onClick={() => void tool.run()}>
         Đối chiếu tài liệu với Crossref
@@ -67,7 +67,7 @@ export function ReferenceAudit({
       )}
       {tool.error != null && (
         <div role="alert">
-          <p>{labResearchErrorMessage(tool.error)}</p>
+          <p>{literatureErrorMessage(tool.error)}</p>
           <details>
             <summary>Chi tiết kỹ thuật</summary>
             {tool.error instanceof Error ? tool.error.message : String(tool.error)}
