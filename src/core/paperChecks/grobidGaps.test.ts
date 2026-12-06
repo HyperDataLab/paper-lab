@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { grobidPaper, grobidRecord } from '@/test/grobidFixtures';
+import { numberingTei } from '@/test/fixtures/grobidTei';
 import { parseGrobidTei } from '../grobid/parseTei';
 import { GrobidRecordSchema } from '../schemas/grobid';
 import { runPaperChecks } from './index';
 
 function sample(last: number) {
-  const xml = `<TEI><text><body><p><s>Markers <ref type="bibr">[1]</ref> and <ref type="bibr">[${last}]</ref>.</s></p>
-    <figure><label>Fig. 1</label></figure><figure><head>Fig. ${last} Example</head></figure>
-    <figure type="table"><label>Table 1</label></figure><figure type="table"><head>Table ${last} Example</head></figure>
-    </body><back><listBibl><biblStruct xml:id="b1"><label>[1]</label></biblStruct>
-    <biblStruct xml:id="b2"><label>[${last}]</label></biblStruct></listBibl></back></text></TEI>`;
+  const xml = numberingTei(last);
   const paper = structuredClone(grobidPaper);
   const body = paper.paragraphs[0];
   const references = paper.paragraphs[1];
