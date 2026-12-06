@@ -34,6 +34,9 @@ Vercel is removed: `vercel.json` is deleted and the Vercel project is disconnect
   vercel.app addresses enter them again on `paperlab.hyperdatalab.org`.
 - The worker keeps verifying Firebase ID tokens for lab integrations (idea2hypothesis, Paper Fetch Hub, Writing Bank)
   under ADR-0009; only Firebase Hosting and the SPA's Firebase SDK go.
+- Published JSON Schema `$id`s and Lab KG IRIs keep their `hyperdatalab-paragraph-lab.web.app` form: they are
+  identifiers that consumers (Writing Bank, idea2hypothesis) already store. They stop resolving once Firebase
+  Hosting is retired; moving them is a versioned contract change of its own.
 - Owner actions outside the repo: disconnect and delete the Vercel project; retire the Firebase Hosting site (a 301
   redirect to `paperlab.hyperdatalab.org` for a few weeks, then disable); make sure `paperlab.hyperdatalab.org` is an
   allowed redirect/callback for the HyperDataLab SSO client and an allowed ResearchHub origin.
