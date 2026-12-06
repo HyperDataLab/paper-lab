@@ -457,4 +457,4 @@ Research Design starts with a researcher-owned topic, neighbouring papers, debat
 
 ## Playground
 
-The Thử nghiệm sidebar group opens Playground for testing lab research tools. Tools are grouped by purpose, with server-provided descriptions and forms generated from their input schemas. Results and the last ten runs remain only in the current page session.
+The Thử nghiệm sidebar group opens Playground for lab admins. The page shows an empty state while no experimental tools are available.

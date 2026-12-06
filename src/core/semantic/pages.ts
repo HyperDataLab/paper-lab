@@ -797,17 +797,11 @@ export const PAGES: readonly Page[] = [
     module: 'playground',
     titleVi: 'Playground',
     name: 'Playground',
-    purpose:
-      'Thử trực tiếp các công cụ nghiên cứu của lab (lab research server): chọn công cụ, điền input và xem kết quả. Danh sách công cụ chỉ hiện khi đã đăng nhập.',
+    purpose: 'Trang thử nghiệm dành cho quản trị viên. Hiện chưa có công cụ thử nghiệm.',
     shows: [],
     reads: [],
     writes: [],
-    actions: [
-      {
-        labelVi: 'Chạy công cụ',
-        effect: 'Gọi công cụ đã chọn với input đã điền; kết quả chỉ giữ trong phiên.',
-      },
-    ],
+    actions: [],
   }),
   page({
     id: 'admin-requests',
