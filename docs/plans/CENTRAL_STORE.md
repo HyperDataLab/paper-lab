@@ -12,7 +12,7 @@ The store has a lab scope and a project scope. Details: `docs/adr/0009-dual-auth
 - **Project scope.** A request with a project id reads and writes that ResearchHub project's rows
   (`@rh/<projectId>/<id>`, `hub_project_id = <projectId>`). It needs an SSO access token.
 - **Isolation.** Neither scope sees the other's rows, and a logical id may not start with `@rh/`.
-- **Integrations** (Writing Bank, idea2hypothesis, Paper Fetch Hub, lab-research-mcp) may keep Firebase tokens and
+- **Integrations** (Writing Bank, idea2hypothesis, Paper Fetch Hub, and external services) may keep Firebase tokens and
   lab scope. The 20 lab corpora live in lab scope.
 - **Deploy.** Apply `worker/migrations-data/0004_lab_scope_library_doi.sql` before the worker that serves lab
   writes. It restores one live library item per DOI in lab scope.

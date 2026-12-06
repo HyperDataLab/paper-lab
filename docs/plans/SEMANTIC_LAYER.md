@@ -1,7 +1,7 @@
 # Semantic layer
 
 PaperLab's own semantic layer, borrowing the idea of NVIDIA auto-ontology without running its stack. It lets
-agents (the lab MCP server, AutoResearch PI / Critic, UI agents) understand PaperLab's objects, pages and
+agents (AutoResearch PI / Critic, UI agents) understand PaperLab's objects, pages and
 corpora. Everything is plain TypeScript data plus pure helpers in `src/core/semantic/`; no embeddings, no new
 runtime dependency. The four steps run in order, and each one builds on the previous step's output.
 
@@ -50,7 +50,7 @@ Rules the tests enforce:
 - `searchTerms` is accent-insensitive (NFD plus `đ` → `d`) and ranks exact label or synonym matches first.
 
 `toJson()` returns `{ format: 'paperlab-semantic-concepts', version, concepts }` in registry order with no
-timestamps, so the MCP server can serve it as is. Bump `SEMANTIC_REGISTRY_VERSION` when the shape changes.
+timestamps.
 
 Hand-written parts are limited to descriptions, synonyms and relations. When a schema changes, the test names
 the stale field.
@@ -81,23 +81,10 @@ Shape of a page (the route below is illustrative; real ids and routes come from 
 
 Tests: every registered route has a page, every concept id exists, every route param maps to a concept.
 
-## Step 3: MCP / agent tools
+## Step 3: MCP / agent tools (dropped)
 
-The lab MCP server (and AutoResearch agents) get five read-only tools backed by steps 1–2:
-
-| Tool               | Input               | Output                                                                     |
-| ------------------ | ------------------- | -------------------------------------------------------------------------- |
-| `search_terms`     | `{ query, limit? }` | `[{ id, name, labelVi, score, store }]` from `searchTerms`                 |
-| `get_term`         | `{ id }`            | the concept from `toJson()` plus `relatedTerms(id)`                        |
-| `describe_page`    | `{ route \| id }`   | the page from step 2 with its concepts expanded to `{ id, name, labelVi }` |
-| `describe_corpus`  | `{ corpusId }`      | kind, protocol summary, member and screening counts, releases, profiles    |
-| `check_answerable` | `{ question }`      | `{ answerable, concepts, stores, missing }`                                |
-
-`check_answerable` says which concepts and stores a question needs, and what PaperLab does not hold.
-
-The registry ships to the MCP server as `toJson()` output (a generated JSON file, checked in CI against the
-source), so the server never imports app code. `describe_corpus` reads the central store through the existing
-data routes. No tool writes.
+Dropped on 2026-12-06 (ADR-0010): PaperLab does not integrate with MCP servers, so the registry is no longer
+exported as a JSON file for one. Agents in the app use the registry helpers directly.
 
 ## Step 4: read-only text-to-SQL on the lab KG (done)
 

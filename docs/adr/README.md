@@ -11,3 +11,4 @@ Format: MADR-lite. One file per decision, `NNNN-title.md`, never edited after ac
 | 0005 | Option: self-host everything on an Oracle Cloud Always Free VM | Proposed |
 | 0007 | Central lab store replaces browser-local storage               | Accepted |
 | 0008 | Two sign-ins, two scopes (Firebase lab, SSO project)           | Accepted |
+| 0010 | PaperLab does not integrate with MCP servers                   | Accepted |
