@@ -1,5 +1,5 @@
 // The PaperLab SPA always signs in through SSO; the Worker keeps Firebase compatibility for lab integrations.
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthValue } from '@/shared/auth/authContext';
@@ -52,8 +52,9 @@ describe('PaperLab SSO entry', () => {
         <App />
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('heading', { name: 'Đăng nhập vào PaperLab' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Đăng nhập SSO' })).toBeInTheDocument();
+    const gate = await screen.findByRole('region', { name: 'Đăng nhập vào PaperLab' });
+    expect(within(gate).getByRole('button', { name: 'Đăng nhập SSO' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đăng nhập Google' })).not.toBeInTheDocument();
   });
 });
 
