@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { createScholarClient, ScholarHttpError } from './client';
-import { getScholarEmail, isValidEmail, saveScholarEmail } from './settings';
+import { getOpenAlexKey, getScholarEmail, isValidEmail, saveOpenAlexKey, saveScholarEmail } from './settings';
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers });
@@ -84,6 +84,41 @@ it('F1 falls back to Crossref, then reports a DOI that does not exist', async ()
   expect(await client(setup({})).lookupDoi(doi)).toEqual({ found: false });
 });
 
+it.each([null, 'demo&key'])(
+  'sends the configured key only to the exact OpenAlex origin',
+  async (openAlexKey) => {
+    const s = setup({ crossref: () => json({ message: { title: ['Paper'] } }) });
+    const scholar = createScholarClient({ email: 'a@b.org', openAlexKey }, s);
+    await scholar.lookupDoi(doi);
+    const search = 'https://api.openalex.org/works?search=topic';
+    expect((await scholar.fetchWorks(search)).url).toBe(search);
+    await scholar.harvestWorks(search, '*');
+    await scholar.fetchWorks('https://api.openalex.org.example.org/works');
+    const urls = s.calls.map((url) => new URL(url));
+    expect(urls.map((url) => url.host)).toEqual([
+      'api.openalex.org',
+      'api.crossref.org',
+      'api.unpaywall.org',
+      'www.ebi.ac.uk',
+      'api.openalex.org',
+      'api.openalex.org',
+      'api.openalex.org.example.org',
+    ]);
+    for (const url of urls)
+      expect(url.searchParams.get('api_key')).toBe(url.host === 'api.openalex.org' ? openAlexKey : null);
+  },
+);
+
+it.each([401, 403, 429])('offers the OpenAlex settings hint for anonymous HTTP %i', async (status) => {
+  const s = setup({ openalex: () => json({}, status), crossref: () => json({}, status) });
+  const hint = 'Cài đặt → Tra cứu bài báo';
+  await expect(client(s).paperMetadata(doi)).rejects.toThrow(hint);
+  await expect(createScholarClient({ openAlexKey: 'demo' }, s).paperMetadata(doi)).rejects.toThrow(
+    `HTTP ${status}`,
+  );
+  await expect(client(s).fetchWorks('https://api.crossref.org/works')).rejects.toThrow(`HTTP ${status}`);
+});
+
 it('F1 retries throttling, honouring Retry-After, then gives up', async () => {
   let count = 0;
   const s = setup({
@@ -130,6 +165,19 @@ it('F2 downloads a real PDF from arXiv and refuses anything else', async () => {
 });
 
 beforeEach(() => localStorage.clear());
+
+it('trims, validates and clears the browser-local OpenAlex key', () => {
+  const key = 'k'.repeat(128);
+  expect(getOpenAlexKey()).toBeNull();
+  expect(saveOpenAlexKey(' ' + key + ' ')).toBe(true);
+  expect(localStorage.getItem('pl.scholar.openalexKey')).toBe(key);
+  for (const invalid of [key + 'k', 'embedded space', 'embedded\ttab']) {
+    expect(saveOpenAlexKey(invalid)).toBe(false);
+    expect(getOpenAlexKey()).toBe(key);
+  }
+  expect(saveOpenAlexKey('  ')).toBe(true);
+  expect(localStorage.getItem('pl.scholar.openalexKey')).toBeNull();
+});
 
 it('F2 stores the Unpaywall email only when valid and clears it when empty', () => {
   expect(getScholarEmail()).toBeNull();

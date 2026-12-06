@@ -14,7 +14,6 @@ const groupLabels: Record<ModuleDefinition['group'], string> = {
   paper: 'Bài báo',
   analysis: 'Viết',
   data: 'Dữ liệu',
-  labs: 'Thử nghiệm',
   system: 'Hệ thống',
 };
 

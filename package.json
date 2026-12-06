@@ -23,8 +23,7 @@
     "schema:paper-model": "node scripts/paper-model-schema.mjs",
     "schema:corpus": "node scripts/paper-model-schema.mjs",
     "schema:corpus-profile": "node scripts/paper-model-schema.mjs",
-    "bench:arguments": "node scripts/bench-arguments.mjs",
-    "semantic:export": "node scripts/semantic-export.mjs"
+    "bench:arguments": "node scripts/bench-arguments.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -1,4 +1,4 @@
-import { labResearchErrorMessage } from '@/shared/labResearch';
+import { literatureErrorMessage } from '@/shared/literature/client';
 import { Button } from '@/shared/ui/Button';
 import { DebateList } from './DebateList';
 import { PaperRow } from './PaperRow';
@@ -73,7 +73,7 @@ export function EvidencePanel(props: Props) {
       {running && <p role="status">Đang tìm bằng chứng trong các nguồn học thuật…</p>}
       {error != null && (
         <div role="alert">
-          <p>{labResearchErrorMessage(error)}</p>
+          <p>{literatureErrorMessage(error)}</p>
           <details>
             <summary>Chi tiết kỹ thuật</summary>
             {error instanceof Error ? error.message : String(error)}

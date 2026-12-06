@@ -6,16 +6,5 @@ import paperImport from '@/modules/paper-import';
 import extraction from '@/modules/extraction';
 import corpus from '@/modules/corpus';
 import labKg from '@/modules/lab-kg';
-import playground from '@/modules/playground';
 
-export const modules = [
-  home,
-  paperImport,
-  extraction,
-  corpus,
-  labKg,
-  transfer,
-  playground,
-  adminRequests,
-  settings,
-];
+export const modules = [home, paperImport, extraction, corpus, labKg, transfer, adminRequests, settings];

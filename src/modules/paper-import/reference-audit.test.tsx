@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { sourceHash } from '@/core/text/hash';
 import { StorageProvider } from '@/shared/storage/StorageProvider';
-import { LabResearchError } from '@/shared/labResearch';
+import { LiteratureError } from '@/shared/literature/client';
 import { useReferenceAudit } from './useReferenceAudit';
 import { ReferenceAudit } from './ReferenceAudit';
 import { testRepositories } from '@/shared/storage/testRepositories';
@@ -125,7 +125,7 @@ it('RA-16 stops before the next request', async () => {
 it('RA-17 exposes client errors for the Vietnamese message', async () => {
   const { wrapper } = setup();
   const call = vi.fn(async () => {
-    throw new LabResearchError(0, 'network', 'offline');
+    throw new LiteratureError(0, 'network', 'offline');
   });
   const { result } = renderHook(
     () => useReferenceAudit(id, refs.slice(0, 1), undefined, () => {}, { call }),

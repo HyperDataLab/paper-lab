@@ -171,7 +171,7 @@ export function PaperMetadata({ paper }: { paper: Paper }) {
     setMessage('');
     try {
       // Only the DOI leaves the browser; the Unpaywall email is not used here.
-      const found = await createScholarClient({}).paperMetadata(value);
+      const found = await createScholarClient().paperMetadata(value);
       if (!found) {
         setMessage('OpenAlex không có bản ghi cho DOI này.');
         return;

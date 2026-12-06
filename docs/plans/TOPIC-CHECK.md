@@ -73,21 +73,17 @@ Thresholds are constants in one place with a comment that they are rules of thum
 
 ## 5. Calling the tools
 
-`shared/labResearch/client.ts`, copied from the `bankApi.ts` pattern: base URL `VITE_LAB_RESEARCH_URL`,
-`getToken` from `useAuth()`, injectable `fetch`, typed `LabResearchError(status, code, message, retryAfter)`.
-Calls `POST {base}/v1/tools/{name}` on the lab-research Worker (HyperDataLab/lab-research-mcp), which accepts
-PaperLab's Firebase ID tokens. Output is validated with Zod in the client.
-
-Why the Worker and not the browser scholar client: one implementation of the duplication test, gap curve and debate
-map, shared with Claude over MCP; the OpenAlex key and cache stay server-side.
-Until the owner deploys the Worker, development runs it with `wrangler dev` (ALLOWED_ORIGINS=http://localhost:5174).
+Since 2026-12-06 (ADR-0010) the tools run in the browser: `src/shared/literature/` calls OpenAlex and Crossref
+directly, with the scholar contact email for their polite pools, and returns the output shapes the
+lab-research-mcp tools used to return, so the Zod schemas in `src/core/topicCheck/evidence.ts` did not change.
+PaperLab no longer calls the lab-research Worker or any MCP server.
 
 ## 6. Slices
 
 | #   | Slice                                                                                                                                                                                            | Repo                        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| T0  | `POST /v1/tools/:name` JSON API + CORS for PaperLab origins                                                                                                                                      | lab-research-mcp            |
-| T1  | Schema + checks + lab-research client + section with the researcher's inputs, PICO, plain summary, checklist, decision                                                                           | paragraph-lab               |
+| T0  | `POST /v1/tools/:name` JSON API + CORS for PaperLab origins (retired 2026-12-06, ADR-0010)                                                                                                       | lab-research-mcp            |
+| T1  | Schema + checks + literature client + section with the researcher's inputs, PICO, plain summary, checklist, decision                                                                             | paragraph-lab               |
 | T2  | Evidence runs from the section: duplication (review mode on review track), gap curve (CSS bars), debate map, citation trajectory of neighbours; snapshots; "add as neighbour" and "mark as read" | paragraph-lab (implemented) |
 | T3  | Reference audit: metadata comparison against Crossref for a paper's reference list (implemented)                                                                                                 | paragraph-lab               |
 
@@ -100,4 +96,4 @@ otherwise. Request failures are `error`. These are metadata signals, not conclus
 books, reports and sources outside Crossref can remain unresolved. Results and researcher review marks
 are stored locally with the paper context, and interrupted runs can resume.
 
-Owner actions: deploy the lab-research Worker with its secrets, set `VITE_LAB_RESEARCH_URL` for the PaperLab build.
+No owner action is needed: the calls go straight to OpenAlex and Crossref.

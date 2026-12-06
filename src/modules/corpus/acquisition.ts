@@ -1,7 +1,6 @@
 import type { CorpusMember } from '@/core/schemas/corpus';
 import type { Paper } from '@/core/schemas';
 import { createScholarClient } from '@/shared/scholar/client';
-import { getScholarEmail } from '@/shared/scholar/settings';
 import type { Repositories } from '@/shared/storage/types';
 import { importPaperFile } from '@/modules/paper-import';
 import { downloadOpenAlexPdf } from '@/shared/pdfStore/openAlexDownload';
@@ -33,7 +32,7 @@ export async function acquireMember(
   try {
     const doi = member.identifiers.doi;
     if (!doi) throw new Error('Thiếu DOI');
-    const client = createScholarClient({ email: getScholarEmail() });
+    const client = createScholarClient();
     const result = await client.lookupDoi(doi, signal);
     if (!result.found) throw new Error('Không tìm thấy bản mở');
     const { patch } = result;
