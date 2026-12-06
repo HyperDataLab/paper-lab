@@ -6,7 +6,7 @@ import { candidateFromWork } from '@/core/extraction';
 import { abstractOf } from '@/core/paperModel/buildPaperModel';
 import type { BankDoc } from '@/core/researchDesign/bank/snapshot';
 import type { ExtractionProject } from '@/core/schemas';
-import type { createLabResearchClient } from '@/shared/labResearch';
+import type { LiteratureClient } from '@/shared/literature/client';
 import type { createScholarClient } from '@/shared/scholar/client';
 import type { Repositories } from '@/shared/storage/types';
 import { loadProjectFullTexts } from './card-sources';
@@ -19,7 +19,7 @@ export function projectTools(deps: {
   repo: Repositories;
   bank: BankDoc | null;
   scholar: ReturnType<typeof createScholarClient>;
-  lab: ReturnType<typeof createLabResearchClient> | null;
+  literature: Pick<LiteratureClient, 'searchPapers'>;
   getRun: () => Run;
   requireConsent: () => void;
   getLabToken?: () => Promise<string | null>;
@@ -123,9 +123,8 @@ export function projectTools(deps: {
           case 'read_notebook':
             return run.notebook;
           case 'search_lab_kg':
-            if (!deps.lab) return { error: 'Lab KG unavailable.' };
             if (!input || input.length > 240) return { error: 'Use a short public search phrase.' };
-            return await deps.lab.callTool('search_papers', { query: input, limit: 5 }, signal);
+            return await deps.literature.searchPapers({ query: input, limit: 5 }, signal);
           case 'search_openalex':
             if (!input || input.length > 240) return { error: 'Use a short public search phrase.' };
             return await search(input, noFilter);

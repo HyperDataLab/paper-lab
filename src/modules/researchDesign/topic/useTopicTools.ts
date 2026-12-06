@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { z } from 'zod';
 import {
   PaperSchema,
@@ -8,8 +8,8 @@ import {
   trimSaturation,
 } from '@/core/topicCheck/evidence';
 import type { TopicCheck } from '@/core/schemas/topicCheck';
-import { useAuth } from '@/shared/auth/authContext';
-import { createLabResearchClient, LAB_RESEARCH_URL } from '@/shared/labResearch';
+import { getScholarEmail } from '@/shared/scholar/settings';
+import { createLiteratureClient } from '@/shared/literature/client';
 import type { Props } from './types';
 
 type Kind = TopicCheck['evidence'][number]['kind'];
@@ -19,11 +19,6 @@ export function topicSearchText(check: TopicCheck, searchQuery = check.searchQue
   return searchQuery?.trim() || check.statement.trim();
 }
 export function useTopicTools({ check, change }: Props) {
-  const { getIdToken } = useAuth();
-  const client = useMemo(
-    () => createLabResearchClient({ baseUrl: LAB_RESEARCH_URL, getToken: getIdToken }),
-    [getIdToken],
-  );
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const run = async (kind: Kind, searchQuery = check.searchQuery) => {
@@ -35,14 +30,13 @@ export function useTopicTools({ check, change }: Props) {
         .map((n) => n.ref.trim())
         .filter(Boolean)
         .slice(0, 10);
-      const input =
-        kind === 'duplication'
-          ? { question: query, mode: check.track === 'review' ? 'sr' : 'general', limit: 10 }
-          : kind === 'saturation'
-            ? { gap_statement: query, window_years: 10 }
-            : kind === 'debate'
-              ? { topic: query, window_years: 3, limit: 15 }
-              : { refs };
+      const client = createLiteratureClient({ email: getScholarEmail() });
+      const inputs = {
+        duplication: { question: query, mode: check.track === 'review' ? 'sr' : 'general', limit: 10 },
+        saturation: { gap_statement: query, window_years: 10 },
+        debate: { topic: query, window_years: 3, limit: 15 },
+        impact: { refs },
+      } as const;
       let output: unknown;
       if (kind === 'impact') {
         const papers = [];
@@ -51,7 +45,7 @@ export function useTopicTools({ check, change }: Props) {
             papers.push({
               ref,
               ok: true,
-              paper: PaperSchema.parse(await client.callTool('get_paper', { id: ref })),
+              paper: PaperSchema.parse(await client.getPaper({ id: ref })),
             });
           } catch (e) {
             setError(e);
@@ -59,19 +53,18 @@ export function useTopicTools({ check, change }: Props) {
           }
         }
         output = { papers };
+      } else if (kind === 'duplication') {
+        output = await client.runDuplicationTest(inputs.duplication);
+      } else if (kind === 'saturation') {
+        output = await client.checkGapSaturation(inputs.saturation);
       } else {
-        const tool = {
-          duplication: 'run_duplication_test',
-          saturation: 'check_gap_saturation',
-          debate: 'map_topic_debate',
-        }[kind];
-        output = await client.callTool(tool, input);
+        output = await client.mapTopicDebate(inputs.debate);
       }
       const meta = metadata.parse(output);
       const base = {
         id: crypto.randomUUID(),
         ranAt: new Date().toISOString(),
-        input,
+        input: inputs[kind],
         queryUsed: meta.query_used ?? (kind === 'impact' ? refs.join(', ') : query),
         ...(meta.broadened_from ? { broadenedFrom: meta.broadened_from } : {}),
       };

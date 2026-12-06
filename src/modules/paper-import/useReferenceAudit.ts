@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { compareReference } from '@/core/referenceAudit/compare';
 import type { ReferenceAudit } from '@/core/referenceAudit/schema';
 import type { PaperContextRecord } from '@/core/schemas';
 import type { ReferenceItem } from '@/core/scholarlyContext';
 import { sourceHash } from '@/core/text/hash';
-import { useAuth } from '@/shared/auth/authContext';
-import { createLabResearchClient, LAB_RESEARCH_URL } from '@/shared/labResearch';
+import { getScholarEmail } from '@/shared/scholar/settings';
+import { createLiteratureClient } from '@/shared/literature/client';
 import { useRepositories } from '@/shared/storage/StorageProvider';
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -21,11 +21,6 @@ export function useReferenceAudit(
   },
 ) {
   const repo = useRepositories();
-  const { getIdToken } = useAuth();
-  const client = useMemo(
-    () => createLabResearchClient({ baseUrl: LAB_RESEARCH_URL, getToken: getIdToken }),
-    [getIdToken],
-  );
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<unknown>(null);
@@ -55,6 +50,7 @@ export function useReferenceAudit(
     stopped.current = false;
     const now = options?.now ?? Date.now;
     try {
+      const verify = options?.call ?? createLiteratureClient({ email: getScholarEmail() }).verifyReference;
       const refs = references.slice(0, 400);
       const hashes = await Promise.all(refs.map(async (ref) => (await sourceHash(ref.text)).slice(0, 23)));
       const previous = (await repo.paperContext.get(paperId))?.referenceAudit ?? record?.referenceAudit;
@@ -81,9 +77,7 @@ export function useReferenceAudit(
         lastStart.current = now();
         try {
           const input = { citation: ref.doi ? `doi:${ref.doi}` : ref.text };
-          const output = await (options?.call
-            ? options.call(input)
-            : client.callTool('verify_reference', input));
+          const output = await verify(input);
           results.push({ index, textHash, ...compareReference(ref.text, ref.year, output) });
         } catch (e) {
           setError(e);

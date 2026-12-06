@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { emptyTopicCheck, type TopicCheck } from '@/core/schemas/topicCheck';
 import { Button } from '@/shared/ui/Button';
 import { Select } from '@/shared/ui/Select';
-import { LAB_RESEARCH_URL } from '@/shared/labResearch';
 import { Empty, Loading } from '@/shared/ui/StateNote';
 import { useToast } from '@/shared/ui/toastContext';
 import { useResearchDesign } from '../ResearchDesignProvider';
@@ -65,7 +64,6 @@ export default function TopicSection() {
   return (
     <div className={styles.topicLayout}>
       <div className={styles.topicMain}>
-        {!LAB_RESEARCH_URL && <p role="status">Máy chủ nghiên cứu của lab chưa được cấu hình.</p>}
         <div className={styles.trackChoice}>
           <TrackPicker {...props} />
           {check.track === 'study' && (

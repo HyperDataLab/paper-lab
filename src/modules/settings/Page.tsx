@@ -269,13 +269,14 @@ export default function Page() {
           <header>
             <h2>Tra cứu bài báo</h2>
             <p>
-              Unpaywall yêu cầu một email trong mỗi lượt tra cứu. Email chỉ lưu trên trình duyệt này và chỉ
-              gửi tới Unpaywall. Để trống thì thư viện vẫn tra qua OpenAlex, Crossref và Europe PMC.
+              Email được lưu trên trình duyệt này. Nếu nhập email, PaperLab sẽ gửi địa chỉ này tới Unpaywall
+              khi tìm bản mở và tới OpenAlex hoặc Crossref khi dùng các công cụ tra cứu nghiên cứu. Nếu để
+              trống, bạn vẫn có thể tra cứu qua OpenAlex, Crossref và Europe PMC.
             </p>
           </header>
           <div className={styles.fields}>
             <TextField
-              label="Email cho Unpaywall"
+              label="Email tra cứu bài báo"
               type="email"
               value={scholarEmail}
               onChange={(event) => setScholarEmail(event.target.value)}
