@@ -1,9 +1,8 @@
 import type { CollectionName } from '../storage/collections';
 
 /**
- * Semantic layer, step 1: the concepts PaperLab knows (docs/plans/SEMANTIC_LAYER.md). Plain data only, so the
- * MCP server and agents can read it without loading the zod schemas. Field names are checked against the real
- * schemas and the KG migrations by `concepts.test.ts`; only descriptions, synonyms and relations are hand-written.
+ * PaperLab's concept registry uses plain data so lookups can run without loading Zod schemas.
+ * `concepts.test.ts` checks field names against the schemas and KG migrations.
  */
 
 export type ConceptStore =
