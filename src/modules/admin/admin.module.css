@@ -66,3 +66,13 @@
 .more {
   margin-top: var(--space-4);
 }
+
+.fulltext th[scope='row'],
+.fulltext code {
+  overflow-wrap: anywhere;
+}
+
+.fulltext td:has(time),
+.fulltext button {
+  white-space: nowrap;
+}

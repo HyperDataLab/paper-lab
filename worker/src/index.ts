@@ -11,7 +11,7 @@ import { drainPassageQueue } from './passages/index';
 import { drainFulltext } from './fulltext/drain';
 import { consumeAnalysis, type AnalysisMessage, type AnalysisQueue } from './fulltext/analysis';
 import type { FetchHub } from './fulltext/hub';
-import { ingestStub } from './fulltext/ingestStub';
+import { ingestPdf, type IngestEnv } from './fulltext/ingestPdf';
 
 export { GrobidContainer } from './grobid';
 
@@ -320,10 +320,19 @@ export default {
       request,
     );
   },
-  async queue(batch: { messages: readonly AnalysisMessage[] }, env: Env): Promise<void> {
+  async queue(
+    batch: { messages: readonly AnalysisMessage[] },
+    env: Pick<Env, 'DATA' | 'BUCKET' | 'GROBID'>,
+  ): Promise<void> {
     if (!env.DATA) throw new Error('Analysis requires the DATA binding');
+    const ingestEnv: IngestEnv = {
+      bucket: env.BUCKET,
+      data: env.DATA,
+      grobid: (pdf) => processPdf(env.GROBID, pdf),
+      now: () => new Date(),
+    };
     for (const message of batch.messages)
-      await consumeAnalysis(env.DATA, message, ingestStub, () => new Date());
+      await consumeAnalysis(env.DATA, message, (input) => ingestPdf(ingestEnv, input), ingestEnv.now);
   },
   async scheduled(_event: unknown, env: Env): Promise<void> {
     const kg = configuredKg(env);

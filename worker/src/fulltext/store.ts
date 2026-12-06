@@ -1,11 +1,14 @@
 import type { Bucket } from '../app';
 import { doiKey, normalizeHubDoi } from '../../../src/core/corpus/doiKey';
+import type { FulltextState } from '../../../src/core/schemas/fulltext';
 import type { D1Database, SqlValue } from '../kg/bindings';
 import { r2Prefix } from '../scope';
 
-export const STATES = ['queued', 'downloading', 'analysing', 'ready', 'failed', 'not_found'] as const;
-type State = (typeof STATES)[number];
 export const DAY = 86_400_000;
+// Membership insertion order identifies the original requester even when runs share a timestamp.
+export const FIRST_REQUESTER = `(SELECT r.requested_by FROM fulltext_item i
+  JOIN fulltext_request r ON r.id = i.request_id
+  WHERE i.doi_key = fulltext_task.doi_key ORDER BY i.rowid LIMIT 1)`;
 
 export async function rows<T>(db: D1Database, sql: string, ...values: SqlValue[]) {
   const [result] = await db.batch<T>([db.prepare(sql).bind(...values)]);
@@ -91,7 +94,7 @@ async function requestItems(db: D1Database, id: string) {
   const items = await rows<{
     doi: string;
     doiKey: string;
-    state: State;
+    state: FulltextState;
     paperId: string | null;
     reason: string | null;
   }>(

@@ -1,9 +1,10 @@
 import type { Bucket } from '../app';
 import type { D1Database } from '../kg/bindings';
 import { sha256Hex } from '../hash';
-import { rows } from './store';
+import type { IngestInput, IngestResult } from './ingestPdf';
+import { FIRST_REQUESTER, rows } from './store';
 
-export type Source = 'upload' | 'r2' | 'openalex' | 'hub';
+export type Source = IngestInput['source'];
 export interface AnalysisInput {
   doiKey: string;
   sha256: string;
@@ -13,9 +14,7 @@ export interface AnalysisInput {
 export interface AnalysisQueue {
   send(input: AnalysisInput): Promise<void>;
 }
-export type Ingest = (
-  input: AnalysisInput,
-) => Promise<{ ok: true; paperId: string } | { ok: false; reason: string; detail: string }>;
+export type Ingest = (input: IngestInput) => Promise<IngestResult>;
 export interface AnalysisMessage {
   body: AnalysisInput;
   attempts: number;
@@ -74,11 +73,12 @@ export async function consumeAnalysis(
 ) {
   const { doiKey, sha256, source } = message.body;
   // A fast consumer may receive the message before the producer marks the send complete.
-  const [claim] = await rows<{ attempts: number }>(
+  const [claim] = await rows<{ attempts: number; doi: string; requestedBy: string }>(
     db,
     `UPDATE fulltext_task
     SET state = 'analysing', attempts = attempts + 1, updated_at = ?
-    WHERE doi_key = ? AND sha256 = ? AND source = ? AND state IN ('queued','analysing') RETURNING attempts`,
+    WHERE doi_key = ? AND sha256 = ? AND source = ? AND state IN ('queued','analysing')
+    RETURNING attempts, doi, ${FIRST_REQUESTER} AS requestedBy`,
     now().toISOString(),
     doiKey,
     sha256,
@@ -102,7 +102,13 @@ export async function consumeAnalysis(
     );
   let result: Awaited<ReturnType<Ingest>>;
   try {
-    result = await ingest(message.body);
+    result = await ingest({
+      doi: claim.doi,
+      requestedBy: claim.requestedBy,
+      sha256,
+      source,
+      r2Key: message.body.r2Key,
+    });
   } catch (error) {
     // Delivery one plus the three retries configured on paperlab-fulltext. Throw to preserve DLQ delivery.
     if (message.attempts >= 4) await finish('failed', null, 'analysis_error', null);

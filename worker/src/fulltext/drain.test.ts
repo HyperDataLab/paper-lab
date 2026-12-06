@@ -65,19 +65,28 @@ it('marks a source miss not_found without a Hub and bounds one cron to 50 tasks'
 });
 
 it('batches Hub sends and polls, spaces checks by 10 minutes, and records done/failed/unknown separately', async () => {
-  const { create, env, task, queue } = setup();
+  const { create, route, env, task, queue } = setup();
   const hub = fakeHub();
   env.FETCH_HUB = hub;
   const secondDoi = '10.1111/two';
   const thirdDoi = '10.1111/three';
-  const result = await (await create([DOI, secondDoi, thirdDoi])).json();
+  const result = await (await create([DOI, secondDoi])).json();
+  const later = await (
+    await route('requests', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer admin' },
+      body: JSON.stringify({ runId: 'later', dois: [DOI, thirdDoi] }),
+    })
+  ).json();
   const second = result.items[1].doiKey;
-  const third = result.items[2].doiKey;
+  const third = later.items[1].doiKey;
   await drainFulltext(env, START);
-  expect(hub.requests).toHaveBeenCalledTimes(1);
-  expect(hub.requests.mock.calls[0][0].items).toEqual(
-    expect.arrayContaining([DOI, secondDoi, thirdDoi].map((doi) => ({ doi, tag: USER }))),
-  );
+  expect(hub.requests).toHaveBeenCalledTimes(2);
+  expect(hub.requests).toHaveBeenCalledWith({
+    email: USER,
+    items: expect.arrayContaining([{ doi: DOI }, { doi: secondDoi }]),
+  });
+  expect(hub.requests).toHaveBeenCalledWith({ email: 'admin@hyperdatalab.org', items: [{ doi: thirdDoi }] });
   expect(task()).toMatchObject({ state: 'downloading', hub_sent_at: START.toISOString() });
   await drainFulltext(env, new Date(+START + 599_999));
   expect(hub.status).not.toHaveBeenCalled();
@@ -91,7 +100,7 @@ it('batches Hub sends and polls, spaces checks by 10 minutes, and records done/f
   await drainFulltext(env, new Date(+START + 600_000));
   expect(hub.status).toHaveBeenCalledTimes(1);
   expect(hub.status.mock.calls[0][0].doiKeys.sort()).toEqual([KEY, second, third].sort());
-  expect(hub.pdf).toHaveBeenCalledWith({ doiKey: KEY });
+  expect(hub.pdf).toHaveBeenCalledWith({ doiKey: KEY, email: USER });
   expect(queue.send.mock.calls[0][0]).toEqual({
     doiKey: KEY,
     source: 'hub',
