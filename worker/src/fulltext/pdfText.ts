@@ -1,3 +1,4 @@
+import './uint8Hex';
 // Registers PDF.js's in-process message handler. Workerd has no browser Worker constructor.
 import 'pdfjs-dist/build/pdf.worker.min.mjs';
 import { getDocument } from 'pdfjs-dist';
