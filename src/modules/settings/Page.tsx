@@ -147,8 +147,8 @@ export default function Page() {
             </p>
             <details>
               <summary>Chi tiết kỹ thuật</summary>
-              Content-Security-Policy khi triển khai chỉ cho phép các host 9router/Worker được liệt kê trong
-              firebase.json.
+              Khi triển khai, <code>public/_headers</code> xác định các host 9router/Worker mà trình duyệt
+              được phép kết nối.
             </details>
             <div className={styles.footer}>
               <Button variant="primary" onClick={save}>

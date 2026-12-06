@@ -15,7 +15,7 @@ const LEGACY_CORS_WORKER_HOST = 'paper-understanding-cors.nguyenquocan1010.worke
 export function defaultConfig(): LlmConfig {
   const configuredBaseUrl = import.meta.env.VITE_LLM_BASE_URL || '/llm';
   return {
-    // `/llm` is served by Vite only in development. Firebase Hosting has no matching POST proxy route.
+    // The Vite dev server provides /llm. The static production build uses the router's absolute URL.
     baseUrl:
       !import.meta.env.DEV && isProxyBaseUrl(configuredBaseUrl) ? PRODUCTION_LLM_BASE_URL : configuredBaseUrl,
     model: import.meta.env.VITE_LLM_MODEL || 'cx/gpt-6-luna',

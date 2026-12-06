@@ -6,11 +6,6 @@ export interface LabUser {
   name: string | null;
 }
 export interface AuthValue {
-  /**
-   * The sign-in in use (ADR 0008): 'firebase' works in lab scope with no ResearchHub project; 'sso' (the default
-   * when absent) works in the selected ResearchHub project.
-   */
-  mode?: 'firebase' | 'sso';
   user: LabUser | null;
   /** False until the saved session has been checked. */
   ready: boolean;
@@ -19,7 +14,7 @@ export interface AuthValue {
   handoffFailed?: boolean;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
-  /** The active sign-in's token for the lab workers (SSO access token or Firebase ID token), or null. */
+  /** The SSO access token for the lab workers, or null when signed out. */
   getAccessToken?: () => Promise<string | null>;
   /** The same token as getAccessToken; most worker clients call this one. */
   getIdToken: () => Promise<string | null>;

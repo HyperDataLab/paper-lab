@@ -8,8 +8,8 @@ if [ "$(git rev-parse --abbrev-ref HEAD)" != "main" ]; then
   echo "Not on main. Check out main first." >&2
   exit 1
 fi
-if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-  echo "Uncommitted changes in tracked files. Not deploying." >&2
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Working tree is not clean. Not deploying." >&2
   exit 1
 fi
 git pull -q --ff-only origin main
@@ -23,5 +23,5 @@ if [ "$state" != "success" ]; then
 fi
 
 npm run build
-npx firebase deploy --only hosting --project hyperdatalab-paragraph-lab
+npx wrangler deploy
 echo "Deployed ${sha:0:7}."

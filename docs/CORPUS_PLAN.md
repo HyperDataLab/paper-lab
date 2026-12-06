@@ -77,7 +77,7 @@ Rules:
 ### Paper Fetch Hub acquisition
 
 `VITE_FETCH_HUB_URL` enables direct requests in the corpus build card. The signed-in browser sends the
-PaperLab Firebase ID token and tags each request `paperlab:corpus:<corpusId>/member:<memberId>`. The Hub
+HyperDataLab SSO access token and tags each request `paperlab:corpus:<corpusId>/member:<memberId>`. The Hub
 API accepts up to 500 requests or status keys per call. DOI normalization and SHA-256 keys are checked
 against the vectors copied from `paper-fetch-hub/shared/doi-vectors.json`.
 

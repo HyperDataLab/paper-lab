@@ -97,5 +97,5 @@ registry rendered as a prompt schema), tests next to each.
   non-recursive `WITH … SELECT` against the registry and runs it on the `KG` binding. See the
   [route contract](../contracts/lab-kg.md) for validation and limits.
 - `/lab-kg` shows the generated SQL, explanation, result table, truncation and the registry concepts used.
-- Validator, route and UI tests use synthetic data. Deploy the worker before Firebase Hosting so the panel
+- Validator, route and UI tests use synthetic data. Deploy the API Worker before the Cloudflare-hosted SPA so the panel
   can reach the new route. The existing KG binding suffices and this step adds no migration or worker secret.
