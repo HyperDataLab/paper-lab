@@ -13,3 +13,4 @@ Format: MADR-lite. One file per decision, `NNNN-title.md`, never edited after ac
 | 0008 | Two sign-ins, two scopes (Firebase lab, SSO project)           | Accepted           |
 | 0010 | PaperLab does not integrate with MCP servers                   | Accepted           |
 | 0011 | SPA served from Cloudflare Workers static assets               | Accepted           |
+| 0012 | Full-text requests from the engine, analysed on the server     | Proposed           |
