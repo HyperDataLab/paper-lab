@@ -1,5 +1,6 @@
 import { NotAllowedError } from './auth';
 import { GrobidStartingError } from './grobid-error';
+import { GrobidFailure, grobidFulltext, sha256Hex } from './grobidFulltext';
 import { handlePublished, publishedError } from './published';
 import { handlePlans } from './plans';
 import { handleMeasure, MEASURE_PATH } from './measure';
@@ -94,7 +95,7 @@ export const MAX_BYTES = MAX_PDF_BYTES;
 /** Previous PaperLab PDF objects kept for lazy migration to ResearchHub. */
 export const PREFIX = 'paperlab/pdfs/';
 export const PDF_LINK_PREFIX = 'paperlab/researchhub-file-links/';
-export const GROBID_CACHE_TAG = 'grobid-0.9.0-crf';
+export { GROBID_CACHE_TAG } from './grobidFulltext';
 const GROBID_SHA = /^\/grobid\/fulltext\/([0-9a-f]{64})$/;
 const SHA = /^\/pdfs\/([0-9a-f]{64})$/;
 const RESEARCH_HUB_FILE = /^\/v1\/researchhub\/files\/([0-9a-f-]{36})$/i;
@@ -116,11 +117,6 @@ function cors(request: Request, deps: Deps): Record<string, string> {
 }
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
   new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
-
-async function sha256Hex(data: ArrayBuffer) {
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
 
 function legacyPdfKey(sha: string) {
   return `${PREFIX}${sha}.pdf`;
@@ -563,37 +559,23 @@ export async function handle(deps: Deps, request: Request): Promise<Response> {
     if (new TextDecoder().decode(body.slice(0, 4)) !== '%PDF')
       return json(400, { error: 'not a PDF' }, headers);
     sha ??= await sha256Hex(body);
-    const cacheKey = `paperlab/tei/${sha}-${GROBID_CACHE_TAG}.xml`;
-    const cached = await deps.bucket.get(cacheKey);
-    const resultHeaders = (state: string) => ({
-      ...headers,
-      'Content-Type': 'application/xml',
-      'X-Grobid-Cache': state,
-      'X-Grobid-Ms': String(Date.now() - start),
-    });
-    if (cached) return new Response(cached.body, { headers: resultHeaders('hit') });
-    let response: Response;
     try {
-      if (!deps.grobid) throw new Error('GROBID unavailable');
-      response = await deps.grobid(body);
+      const result = await grobidFulltext(deps, sha, body);
+      return new Response(result.body, {
+        headers: {
+          ...headers,
+          'Content-Type': 'application/xml',
+          'X-Grobid-Cache': result.cache,
+          'X-Grobid-Ms': String(Date.now() - start),
+        },
+      });
     } catch (error) {
       if (error instanceof GrobidStartingError)
         return json(503, { error: 'grobid starting' }, { ...headers, 'Retry-After': '30' });
-      return json(502, { error: 'grobid unavailable' }, headers);
+      if (error instanceof GrobidFailure)
+        return json(502, { error: error.message, status: error.upstreamStatus }, headers);
+      throw error;
     }
-    if (response.status !== 200)
-      return json(502, { error: 'grobid error', status: response.status }, headers);
-    let tei: ArrayBuffer;
-    try {
-      tei = await response.arrayBuffer();
-    } catch {
-      return json(502, { error: 'grobid response interrupted' }, headers);
-    }
-    await deps.bucket.put(cacheKey, tei, {
-      httpMetadata: { contentType: 'application/xml' },
-      customMetadata: {},
-    });
-    return new Response(tei, { headers: resultHeaders('miss') });
   }
 
   if (path === '/corpora' || corpusMatch) {

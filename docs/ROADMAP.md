@@ -46,6 +46,10 @@ The P2 batch runs up to five paragraph or transition requests concurrently, with
 | F3  | OpenAlex classification and filters                                     | ✅     |
 | F4  | Hyland stance and engagement                                            | ✅     |
 
+ADR-0012 phase 1 adds a worker function for PDFs already in R2. It builds the lab paper with the browser's
+PDF.js extractor, enriches its model from GROBID, and publishes papers with at least two sections and 3,000 body
+characters. The passage index uses the paper's local UUID. Queue and route integration are a separate phase.
+
 ## Paper measurement extraction (`docs/PRD_Measurement.md`)
 
 | #   | Slice                                                                 | Status |

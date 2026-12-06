@@ -68,9 +68,13 @@ const referenceYear = (
   return { year: null };
 };
 
-export function parseGrobidTei(xml: string): GrobidResult {
-  const document = new DOMParser().parseFromString(xml, 'application/xml');
-  if (document.querySelector('parsererror') || document.documentElement.localName !== 'TEI')
+export interface XmlParser {
+  parseFromString(xml: string, type: 'application/xml'): Document;
+}
+
+export function parseGrobidTei(xml: string, parser: XmlParser = new DOMParser()): GrobidResult {
+  const document = parser.parseFromString(xml, 'application/xml');
+  if (document.querySelector('parsererror') || document.documentElement?.localName !== 'TEI')
     throw new Error('Invalid TEI XML');
   const header = first(document, 'teiHeader');
   const source = header && (first(header, 'sourceDesc biblStruct') ?? header);
