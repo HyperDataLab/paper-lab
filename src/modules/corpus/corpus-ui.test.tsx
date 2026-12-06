@@ -79,8 +79,11 @@ it('queues eligible members even when filtered out and refreshes the lab KG coun
     await openArea('Phân tích');
     expect(await screen.findByText(/KG của lab · Chờ 0/)).toBeInTheDocument();
     await openArea('Thành viên');
-    fireEvent.click(screen.getByRole('combobox', { name: 'Trạng thái thu thập' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Không lấy được' }));
+    expect(screen.getByRole('cell', { name: 'DOI record' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bộ lọc' }));
+    const filters = within(screen.getByRole('dialog', { name: 'Bộ lọc thành viên' }));
+    fireEvent.click(filters.getByRole('combobox', { name: 'Trạng thái thu thập' }));
+    fireEvent.click(filters.getByRole('option', { name: 'Không lấy được' }));
     expect(screen.queryByRole('cell', { name: 'DOI record' })).toBeNull();
     await openArea('Phân tích');
     fireEvent.click(screen.getByRole('button', { name: 'Đưa vào KG của lab' }));
