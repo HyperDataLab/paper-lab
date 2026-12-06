@@ -9,6 +9,9 @@ import { isAdmin } from './deps';
 import { handleScg, SCG_LIST_PATH, SCG_PATH } from './scg';
 import { handleOpenAlexPdf } from './openalexPdf';
 import { MAX_PDF_BYTES } from './limits';
+import { sha256Hex } from './hash';
+import { handleFulltext } from './fulltext/routes';
+import type { AnalysisQueue } from './fulltext/analysis';
 import { handleWorkspace } from './workspace';
 import { DATA_PATH_PREFIX, handleData } from './data/routes';
 import { handleKg } from './kg/routes';
@@ -80,6 +83,7 @@ export interface Deps extends KgBindings {
   listProjectFiles?: (projectId: string, cursor: string | null, token: string) => Promise<Response>;
   /** Project-scoped central record store. */
   data?: D1Database;
+  fulltextQueue?: AnalysisQueue;
   kg?: KgBindings;
   /** The `PASSAGE_VECTORS` Vectorize index; absent → /v1/passages/* answers 503. */
   passageVectors?: PassageVectorIndex;
@@ -281,6 +285,9 @@ export async function handle(deps: Deps, request: Request): Promise<Response> {
 
   const headerProjectId = request.headers.get('X-Project-Id')?.trim() ?? '';
   const queryProjectId = new URL(request.url).searchParams.get('projectId')?.trim() ?? '';
+  const fulltext = path.startsWith('/v1/fulltext/');
+  if (fulltext && (request.headers.has('X-Project-Id') || queryProjectId))
+    return publishedError(400, 'bad_request', 'Full-text requests require lab scope.', headers);
   if (headerProjectId && queryProjectId && headerProjectId.toLowerCase() !== queryProjectId.toLowerCase())
     return json(400, { error: 'conflicting ResearchHub project ids' }, headers);
   const requestedProjectId = headerProjectId || queryProjectId;
@@ -322,6 +329,7 @@ export async function handle(deps: Deps, request: Request): Promise<Response> {
   if (isV1) {
     const projectDeps: Deps = projectId ? { ...deps, projectId } : deps;
     try {
+      if (fulltext) return await handleFulltext(deps, request, path, caller.email, headers);
       if (path === '/v1/me' && request.method === 'GET') {
         if (request.headers.has('X-Project-Id')) {
           if (!projectId || !deps.getOwnedProject)

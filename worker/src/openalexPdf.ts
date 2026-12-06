@@ -1,4 +1,5 @@
 import { MAX_PDF_BYTES } from './limits';
+import { openAlexClient } from './kg/openAlex';
 
 const DOI_PATTERN = /^10\.\d{4,9}\/[\S]+$/iu;
 const MAX_REDIRECTS = 5;
@@ -43,11 +44,11 @@ function publicHttpsUrl(value: string, base?: string): URL | null {
   }
 }
 
-async function readPdf(response: Response): Promise<ArrayBuffer | null> {
+export async function readPdf(response: Request | Response): Promise<ArrayBuffer | 'too_large' | null> {
   const declaredSize = Number(response.headers.get('content-length'));
   if (declaredSize > MAX_PDF_BYTES) {
     await response.body?.cancel();
-    return null;
+    return 'too_large';
   }
   const reader = response.body?.getReader();
   if (!reader) return null;
@@ -59,7 +60,7 @@ async function readPdf(response: Response): Promise<ArrayBuffer | null> {
     size += value.byteLength;
     if (size > MAX_PDF_BYTES) {
       await reader.cancel();
-      return null;
+      return 'too_large';
     }
     chunks.push(value);
   }
@@ -98,7 +99,8 @@ async function fetchPdf(url: string, fetcher: typeof fetch): Promise<ArrayBuffer
         await response.body?.cancel();
         return null;
       }
-      return await readPdf(response);
+      const pdf = await readPdf(response);
+      return pdf === 'too_large' ? null : pdf;
     } catch {
       return null;
     } finally {
@@ -106,6 +108,15 @@ async function fetchPdf(url: string, fetcher: typeof fetch): Promise<ArrayBuffer
     }
   }
   return null;
+}
+
+export async function findOpenAlexPdf(doi: string, fetcher: typeof fetch, mailto?: string, apiKey?: string) {
+  try {
+    const url = await openAlexClient(fetcher, mailto, apiKey).oaPdfUrl(doi);
+    return url ? fetchPdf(url, fetcher) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Fetches a PDF URL the signed-in PaperLab client received from an OpenAlex OA lookup. */
