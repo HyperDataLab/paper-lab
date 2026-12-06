@@ -1,6 +1,6 @@
 # ADR-0012: Full-text requests from the engine, analysed on the server
 
-Status: Proposed
+Status: Accepted
 
 Date: 2026-12-06
 
