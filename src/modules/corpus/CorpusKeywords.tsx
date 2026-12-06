@@ -24,8 +24,7 @@ import styles from './keywords.module.css';
 
 const OPENALEX_BATCH_SIZE = 50;
 const FALLBACK_CONCURRENCY = 3;
-type KeywordClient = Pick<ScholarClient, 'workKeywords'> &
-  Partial<Pick<ScholarClient, 'workKeywordsBatch'>>;
+type KeywordClient = Pick<ScholarClient, 'workKeywords'> & Partial<Pick<ScholarClient, 'workKeywordsBatch'>>;
 const defaultClient = (): KeywordClient => createScholarClient({ email: getScholarEmail() });
 
 export function CorpusKeywords({
@@ -108,7 +107,11 @@ export function CorpusKeywords({
     setProgress(`Đã lấy 0/${total}`);
 
     if (client.workKeywordsBatch) {
-      for (let start = 0; start < doiGroups.length && !controller.signal.aborted; start += OPENALEX_BATCH_SIZE) {
+      for (
+        let start = 0;
+        start < doiGroups.length && !controller.signal.aborted;
+        start += OPENALEX_BATCH_SIZE
+      ) {
         const batch = doiGroups.slice(start, start + OPENALEX_BATCH_SIZE);
         try {
           const fetched = await client.workKeywordsBatch(
