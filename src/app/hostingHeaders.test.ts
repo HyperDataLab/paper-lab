@@ -51,7 +51,9 @@ it('allows production endpoints in the site-wide CSP', () => {
   );
   expect(directives.get('style-src')).toContain('https://fonts.googleapis.com');
   expect(directives.get('font-src')).toContain('https://fonts.gstatic.com');
-  expect(directives.get('script-src')).toEqual(["'self'"]);
+  // Cloudflare injects its Web Analytics beacon into pages it serves.
+  expect(directives.get('script-src')).toEqual(["'self'", 'https://static.cloudflareinsights.com']);
+  expect(connections).toContain('https://cloudflareinsights.com');
   expect(directives.get('frame-src')).toEqual(["'none'"]);
   expect(directives.get('frame-ancestors')).toEqual(["'none'"]);
 });
